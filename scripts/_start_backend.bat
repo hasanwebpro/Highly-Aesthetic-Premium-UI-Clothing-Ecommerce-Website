@@ -6,6 +6,5 @@ echo.
 echo  Django Backend starting at http://localhost:8000
 echo  Close this window to stop the server.
 echo.
-call venv\Scripts\activate
-python manage.py runserver
+venv\Scripts\python.exe manage.py runserver
 pause

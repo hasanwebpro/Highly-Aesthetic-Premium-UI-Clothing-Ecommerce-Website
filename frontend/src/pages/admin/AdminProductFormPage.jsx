@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { productsApi } from '../../api/products.api';
 import toast from 'react-hot-toast';
+import { useAdminTheme } from '../../components/layout/AdminLayout';
 
 const EMPTY_FORM = {
   name: '', description: '', category: '', brand: '',
@@ -25,11 +26,12 @@ function flattenCategories(cats, level = 0) {
 
 // Reusable field wrapper
 function Field({ label, hint, required, children }) {
+  const HW = useAdminTheme();
   return (
     <div>
-      <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#8b9098' }}>
+      <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: HW.muted }}>
         {label}{required && <span className="text-red-400 ml-1">*</span>}
-        {hint && <span className="normal-case font-normal ml-1.5" style={{ color: '#565a6a' }}>({hint})</span>}
+        {hint && <span className="normal-case font-normal ml-1.5" style={{ color: HW.dimmed }}>({hint})</span>}
       </label>
       {children}
     </div>
@@ -38,15 +40,17 @@ function Field({ label, hint, required, children }) {
 
 // Section wrapper
 function Section({ title, children }) {
+  const HW = useAdminTheme();
   return (
-    <div className="rounded-xl p-5 space-y-4" style={{ background: 'rgba(28,31,38,0.65)', border: '1px solid #2d3139' }}>
-      <h2 className="text-sm font-semibold text-white">{title}</h2>
+    <div className="rounded-xl p-5 space-y-4" style={{ background: HW.card, border: `1px solid ${HW.border}` }}>
+      <h2 className="text-sm font-semibold" style={{ color: HW.text }}>{title}</h2>
       {children}
     </div>
   );
 }
 
 export default function AdminProductFormPage() {
+  const HW = useAdminTheme();
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = !!id;
@@ -56,9 +60,8 @@ export default function AdminProductFormPage() {
   const [variants, setVariants] = useState([{ ...EMPTY_VARIANT }]);
   const [saving, setSaving] = useState(false);
 
-  // Images: existing (from server) + pending (local files not yet uploaded)
   const [existingImages, setExistingImages] = useState([]);
-  const [pendingImages, setPendingImages] = useState([]); // [{ file, preview }]
+  const [pendingImages, setPendingImages] = useState([]);
 
   const { data: rawCategories } = useQuery({
     queryKey: ['categories'],
@@ -107,7 +110,6 @@ export default function AdminProductFormPage() {
     setVariants(prev => { const n = [...prev]; n[i] = { ...n[i], [k]: v }; return n; });
   };
 
-  // Pick images from disk — just add to pending, don't upload yet
   const handleImagePick = e => {
     const files = Array.from(e.target.files);
     const newPending = files.map(file => ({ file, preview: URL.createObjectURL(file) }));
@@ -172,7 +174,6 @@ export default function AdminProductFormPage() {
         toast.success('Product created');
       }
 
-      // Upload any pending images sequentially
       for (const { file } of pendingImages) {
         const fd = new FormData();
         fd.append('image', file);
@@ -188,18 +189,18 @@ export default function AdminProductFormPage() {
     }
   };
 
-  // ── Toggle helper ──────────────────────────────────────────────────────────
+  // Toggle helper — accesses HW from outer closure
   function Toggle({ checked, onChange, label, sub }) {
     return (
       <button type="button" onClick={() => onChange(!checked)}
         className="w-full flex items-center justify-between px-4 py-3 rounded-lg cursor-pointer transition-colors"
-        style={{ background: 'rgba(34,37,46,0.70)', border: `1px solid ${checked ? '#3b82f6' : '#3d424e'}` }}>
+        style={{ background: HW.inset, border: `1px solid ${checked ? HW.activeBorder : HW.borderInner}` }}>
         <div className="text-left">
-          <p className="text-sm font-medium text-white">{label}</p>
-          {sub && <p className="text-xs mt-0.5" style={{ color: '#8b9098' }}>{sub}</p>}
+          <p className="text-sm font-medium" style={{ color: HW.text }}>{label}</p>
+          {sub && <p className="text-xs mt-0.5" style={{ color: HW.muted }}>{sub}</p>}
         </div>
-        <div className="relative w-10 h-5.5 rounded-full transition-colors flex-shrink-0 ml-4"
-          style={{ background: checked ? '#3b82f6' : '#3d424e', height: '22px', width: '42px' }}>
+        <div className="relative flex-shrink-0 ml-4 rounded-full transition-colors"
+          style={{ background: checked ? HW.activeBorder : HW.dimmed, height: '22px', width: '42px' }}>
           <span className="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all duration-200"
             style={{ left: checked ? '22px' : '2px' }} />
         </div>
@@ -214,18 +215,18 @@ export default function AdminProductFormPage() {
       <div className="flex items-center gap-4">
         <button onClick={() => navigate('/admin/products')}
           className="flex items-center gap-1.5 text-sm cursor-pointer transition-colors"
-          style={{ color: '#8b9098' }}
-          onMouseEnter={e => e.currentTarget.style.color = '#f1f2f4'}
-          onMouseLeave={e => e.currentTarget.style.color = '#8b9098'}>
+          style={{ color: HW.muted }}
+          onMouseEnter={e => e.currentTarget.style.color = HW.text}
+          onMouseLeave={e => e.currentTarget.style.color = HW.muted}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
           Products
         </button>
-        <svg className="w-3.5 h-3.5" style={{ color: '#3d424e' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-3.5 h-3.5" style={{ color: HW.dimmed }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
-        <h1 className="text-xl font-semibold text-white">
+        <h1 className="text-2xl fire-text tracking-tight">
           {isEdit ? `Edit: ${existing?.name || '…'}` : 'New Product'}
         </h1>
       </div>
@@ -284,8 +285,8 @@ export default function AdminProductFormPage() {
                   <button key={t} type="button" onClick={() => setForm(f => ({ ...f, product_type: t }))}
                     className="px-4 py-3 rounded-lg text-sm font-medium transition-all cursor-pointer text-left"
                     style={form.product_type === t
-                      ? { background: 'rgba(59,130,246,0.15)', border: '1px solid #3b82f6', color: '#60a5fa' }
-                      : { background: 'rgba(34,37,46,0.70)', border: '1px solid #3d424e', color: '#8b9098' }}>
+                      ? { background: `${HW.activeBorder}22`, border: `1px solid ${HW.activeBorder}`, color: HW.accent }
+                      : { background: HW.inset, border: `1px solid ${HW.borderInner}`, color: HW.muted }}>
                     <p className="font-semibold capitalize">{t}</p>
                     <p className="text-xs mt-0.5">{t === 'simple' ? 'One size, one stock' : 'Multiple sizes / colors'}</p>
                   </button>
@@ -302,10 +303,10 @@ export default function AdminProductFormPage() {
               ) : (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#8b9098' }}>Variants</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: HW.muted }}>Variants</p>
                     <button type="button" onClick={() => setVariants(v => [...v, { ...EMPTY_VARIANT }])}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                      style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6', border: '1px solid rgba(59,130,246,0.2)' }}>
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-80"
+                      style={{ background: HW.accentBg, color: HW.accent, border: `1px solid ${HW.accentBorder}` }}>
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                       </svg>
@@ -314,7 +315,7 @@ export default function AdminProductFormPage() {
                   </div>
                   {variants.map((v, i) => (
                     <div key={i} className="rounded-lg p-4 grid grid-cols-2 md:grid-cols-5 gap-3"
-                      style={{ background: 'rgba(34,37,46,0.70)', border: '1px solid #3d424e' }}>
+                      style={{ background: HW.inset, border: `1px solid ${HW.borderInner}` }}>
                       <div>
                         <label className="label-dark">SKU *</label>
                         <input type="text" className="input-dark py-1.5 text-xs" placeholder="DRESS-RED-M"
@@ -352,18 +353,18 @@ export default function AdminProductFormPage() {
 
             {/* Images */}
             <Section title="Product Images">
-              <p className="text-xs" style={{ color: '#8b9098' }}>
+              <p className="text-xs" style={{ color: HW.muted }}>
                 Images are uploaded when you save. First image becomes the primary photo.
               </p>
 
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {/* Existing images */}
                 {existingImages.map(img => (
                   <div key={img.id} className="relative group aspect-square rounded-lg overflow-hidden"
-                    style={{ background: 'rgba(34,37,46,0.70)', border: img.is_primary ? '2px solid #3b82f6' : '1px solid #3d424e' }}>
+                    style={{ background: HW.inset, border: img.is_primary ? `2px solid ${HW.accentBorder}` : `1px solid ${HW.borderInner}` }}>
                     <img src={img.image_url} alt={img.alt_text} className="w-full h-full object-cover" />
                     {img.is_primary && (
-                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-600 text-white">
+                      <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold text-white"
+                        style={{ background: HW.activeBorder }}>
                         Primary
                       </span>
                     )}
@@ -377,13 +378,12 @@ export default function AdminProductFormPage() {
                   </div>
                 ))}
 
-                {/* Pending (not yet uploaded) images */}
                 {pendingImages.map((p, idx) => (
                   <div key={idx} className="relative group aspect-square rounded-lg overflow-hidden"
-                    style={{ background: 'rgba(34,37,46,0.70)', border: '1px dashed #3d424e' }}>
+                    style={{ background: HW.inset, border: `1px dashed ${HW.borderInner}` }}>
                     <img src={p.preview} alt="preview" className="w-full h-full object-cover" />
                     <span className="absolute bottom-1 left-1 right-1 text-center px-1 py-0.5 rounded text-[9px] font-bold"
-                      style={{ background: 'rgba(0,0,0,0.7)', color: '#f59e0b' }}>
+                      style={{ background: 'rgba(0,0,0,0.7)', color: '#fb7185' }}>
                       Pending
                     </span>
                     <button type="button" onClick={() => removePending(idx)}
@@ -399,13 +399,13 @@ export default function AdminProductFormPage() {
                 {/* Upload button */}
                 <button type="button" onClick={() => fileInputRef.current?.click()}
                   className="aspect-square rounded-lg flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                  style={{ background: 'rgba(34,37,46,0.70)', border: '1px dashed #3d424e' }}
-                  onMouseEnter={e => e.currentTarget.style.borderColor = '#3b82f6'}
-                  onMouseLeave={e => e.currentTarget.style.borderColor = '#3d424e'}>
-                  <svg className="w-6 h-6" style={{ color: '#565a6a' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  style={{ background: HW.inset, border: `1px dashed ${HW.borderInner}` }}
+                  onMouseEnter={e => e.currentTarget.style.borderColor = HW.accentBorder}
+                  onMouseLeave={e => e.currentTarget.style.borderColor = HW.borderInner}>
+                  <svg className="w-6 h-6" style={{ color: HW.dimmed }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                   </svg>
-                  <span className="text-[10px]" style={{ color: '#565a6a' }}>Add Image</span>
+                  <span className="text-[10px]" style={{ color: HW.dimmed }}>Add Image</span>
                 </button>
               </div>
 
@@ -429,13 +429,13 @@ export default function AdminProductFormPage() {
                   ))}
                 </select>
               </Field>
-              <p className="text-xs" style={{ color: '#565a6a' }}>
+              <p className="text-xs" style={{ color: HW.dimmed }}>
                 Category determines where the product appears (Women's, Men's, etc.)
               </p>
             </Section>
 
             {/* Sections */}
-            <Section title="Sections">
+            <Section title="Visibility">
               <div className="space-y-2">
                 <Toggle
                   checked={form.is_published}
@@ -455,10 +455,10 @@ export default function AdminProductFormPage() {
             {/* Save */}
             <div className="space-y-2">
               <button type="submit" disabled={saving}
-                className="w-full py-3 rounded-lg text-sm font-semibold cursor-pointer transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                style={{ background: '#3b82f6', color: '#fff' }}
-                onMouseEnter={e => { if (!saving) e.currentTarget.style.background = '#2563eb'; }}
-                onMouseLeave={e => e.currentTarget.style.background = '#3b82f6'}>
+                className="w-full py-3 rounded-lg text-sm font-semibold cursor-pointer transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                style={{ background: HW.activeBorder, color: '#fff' }}
+                onMouseEnter={e => { if (!saving) e.currentTarget.style.opacity = '0.85'; }}
+                onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
                 {saving ? (
                   <>
                     <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -471,9 +471,9 @@ export default function AdminProductFormPage() {
               </button>
               <button type="button" onClick={() => navigate('/admin/products')}
                 className="w-full py-2.5 rounded-lg text-sm font-medium cursor-pointer transition-colors"
-                style={{ background: 'rgba(34,37,46,0.70)', color: '#8b9098', border: '1px solid #3d424e' }}
-                onMouseEnter={e => { e.currentTarget.style.color = '#f1f2f4'; e.currentTarget.style.borderColor = '#4d5260'; }}
-                onMouseLeave={e => { e.currentTarget.style.color = '#8b9098'; e.currentTarget.style.borderColor = '#3d424e'; }}>
+                style={{ background: HW.inset, color: HW.muted, border: `1px solid ${HW.borderInner}` }}
+                onMouseEnter={e => { e.currentTarget.style.color = HW.text; e.currentTarget.style.borderColor = HW.accentBorder; }}
+                onMouseLeave={e => { e.currentTarget.style.color = HW.muted; e.currentTarget.style.borderColor = HW.borderInner; }}>
                 Cancel
               </button>
             </div>

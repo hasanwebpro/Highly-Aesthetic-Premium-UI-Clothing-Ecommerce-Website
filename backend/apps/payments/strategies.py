@@ -40,6 +40,7 @@ class CODStrategy(PaymentStrategy):
             'message': 'Order confirmed. Pay cash when your order arrives.',
             'redirect_url': None,
             'form_data': {},
+            'payment_confirmed': True,  # nothing to verify — payment happens on delivery
         }
 
 
@@ -72,10 +73,11 @@ class CardStrategy(PaymentStrategy):
 
 
 class PaymentStrategyFactory:
+    # 'card' is intentionally absent: CardAdapter has no real processor behind
+    # it (see adapters.py), so it must not be selectable until one is wired in.
     STRATEGIES = {
         'cod':       CODStrategy,
         'easypaisa': EasypaisaAdapterStrategy,
-        'card':      CardStrategy,
     }
 
     @classmethod

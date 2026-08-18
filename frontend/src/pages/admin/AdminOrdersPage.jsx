@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi } from '../../api/orders.api';
+import { paymentsApi } from '../../api/payments.api';
 import toast from 'react-hot-toast';
+import { useAdminTheme } from '../../components/layout/AdminLayout';
 
 const STATUS_OPTIONS = ['pending','confirmed','processing','shipped','delivered','cancelled','refunded'];
 
@@ -32,6 +34,7 @@ const AUTO_NOTES = {
 
 // ── Update modal ──────────────────────────────────────────────────────────────
 function UpdateModal({ order, onClose, onSave, isLoading }) {
+  const HW = useAdminTheme();
   const [status, setStatus] = useState(order.status);
   const [note, setNote] = useState('');
   const [riderName, setRiderName] = useState(order.rider_name || '');
@@ -55,16 +58,16 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
       style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
-        style={{ background: '#1c1f26', border: '1px solid #2d3139' }}>
+        style={{ background: HW.modalBg, border: `1px solid ${HW.border}` }}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid #2d3139' }}>
+        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: `1px solid ${HW.borderInner}` }}>
           <div>
-            <h3 className="font-semibold text-white text-sm">Update Order</h3>
-            <p className="text-xs mt-0.5 font-mono" style={{ color: '#f59e0b' }}>{order.order_number}</p>
+            <h3 className="font-semibold text-sm" style={{ color: HW.text }}>Update Order</h3>
+            <p className="text-xs mt-0.5 font-mono" style={{ color: HW.accent }}>{order.order_number}</p>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors hover:bg-white/10"
-            style={{ color: '#8b9098' }}>
+            style={{ color: HW.muted }}>
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -75,7 +78,7 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
 
           {/* Status */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: '#8b9098' }}>
+            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: HW.muted }}>
               New Status
             </label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -87,8 +90,8 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
                     className="px-3 py-2 rounded-lg text-xs font-semibold capitalize text-left transition-all border"
                     style={{
                       background: active ? ss.bg : 'transparent',
-                      color: active ? ss.color : '#8b9098',
-                      borderColor: active ? ss.border : '#2d3139',
+                      color: active ? ss.color : HW.muted,
+                      borderColor: active ? ss.border : HW.borderInner,
                     }}>
                     {s}
                   </button>
@@ -100,8 +103,8 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
           {/* Rider name — only for shipped */}
           {status === 'shipped' && (
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: '#8b9098' }}>
-                Rider Name <span style={{ color: '#565a6a' }}>(auto-assigned if empty)</span>
+              <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: HW.muted }}>
+                Rider Name <span style={{ color: HW.dimmed }}>(auto-assigned if empty)</span>
               </label>
               <input
                 type="text"
@@ -115,8 +118,8 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
 
           {/* Note */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: '#8b9098' }}>
-              Customer Note <span style={{ color: '#565a6a' }}>(optional — auto-filled if empty)</span>
+            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: HW.muted }}>
+              Customer Note <span style={{ color: HW.dimmed }}>(optional — auto-filled if empty)</span>
             </label>
             <textarea
               value={note}
@@ -129,8 +132,8 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
 
           {/* Custom tracking note */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: '#8b9098' }}>
-              Tracking Update <span style={{ color: '#565a6a' }}>(shown on order page)</span>
+            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: HW.muted }}>
+              Tracking Update <span style={{ color: HW.dimmed }}>(shown on order page)</span>
             </label>
             <textarea
               value={trackingNote}
@@ -145,13 +148,13 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
           <div className="flex gap-2 pt-1">
             <button type="button" onClick={onClose}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-colors"
-              style={{ background: 'rgba(34,37,46,0.70)', color: '#8b9098', border: '1px solid #2d3139' }}>
+              style={{ background: HW.card, color: HW.muted, border: `1px solid ${HW.border}` }}>
               Cancel
             </button>
             <button type="submit" disabled={isLoading}
               className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white transition-all"
               style={{
-                background: isLoading ? '#2d3139' : `linear-gradient(135deg, ${st.color}, ${st.color}cc)`,
+                background: isLoading ? HW.hover : `linear-gradient(135deg, ${st.color}, ${st.color}cc)`,
                 opacity: isLoading ? 0.6 : 1,
               }}>
               {isLoading ? 'Saving…' : 'Save Changes'}
@@ -165,6 +168,7 @@ function UpdateModal({ order, onClose, onSave, isLoading }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function AdminOrdersPage() {
+  const HW = useAdminTheme();
   const queryClient = useQueryClient();
   const [filterStatus, setFilterStatus] = useState('');
   const [filterPayment, setFilterPayment] = useState('');
@@ -184,6 +188,15 @@ export default function AdminOrdersPage() {
       setModalOrder(null);
     },
     onError: (err) => toast.error(err?.response?.data?.message || err?.response?.data?.detail || 'Could not update order'),
+  });
+
+  const confirmPaymentMutation = useMutation({
+    mutationFn: (orderId) => paymentsApi.confirmPayment(orderId),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['admin-orders']);
+      toast.success('Payment confirmed');
+    },
+    onError: (err) => toast.error(err?.response?.data?.message || 'Could not confirm payment'),
   });
 
   const orders = (data || []).filter(o => {
@@ -213,8 +226,8 @@ export default function AdminOrdersPage() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-white">Orders</h1>
-        <p className="text-sm mt-0.5" style={{ color: '#8b9098' }}>Manage fulfilment and payments</p>
+        <h1 className="text-3xl fire-text tracking-tight">Orders</h1>
+        <p className="text-sm mt-1" style={{ color: HW.muted }}>Manage fulfilment and payments</p>
       </div>
 
       {/* Easypaisa alert */}
@@ -228,7 +241,7 @@ export default function AdminOrdersPage() {
             <p className="text-sm font-semibold text-emerald-400">
               {easypaisaPending.length} Easypaisa payment{easypaisaPending.length > 1 ? 's' : ''} awaiting verification
             </p>
-            <p className="text-xs mt-0.5" style={{ color: '#8b9098' }}>
+            <p className="text-xs mt-0.5" style={{ color: HW.muted }}>
               Verify in your Easypaisa app, then set order status to Confirmed.
             </p>
           </div>
@@ -238,7 +251,7 @@ export default function AdminOrdersPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#565a6a' }}
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: HW.dimmed }}
             fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -259,7 +272,7 @@ export default function AdminOrdersPage() {
           <option value="failed">Failed</option>
         </select>
         {!isLoading && (
-          <span className="text-xs font-medium px-2.5 py-1.5 rounded-lg" style={{ background: 'rgba(34,37,46,0.70)', color: '#8b9098', border: '1px solid #2d3139' }}>
+          <span className="text-xs font-medium px-2.5 py-1.5 rounded-lg" style={{ background: HW.card, color: HW.muted, border: `1px solid ${HW.border}` }}>
             {orders.length} result{orders.length !== 1 ? 's' : ''}
           </span>
         )}
@@ -268,26 +281,26 @@ export default function AdminOrdersPage() {
       {/* Loading */}
       {isLoading && (
         <div className="space-y-2">
-          {[...Array(6)].map((_, i) => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: 'rgba(28,31,38,0.65)' }} />)}
+          {[...Array(6)].map((_, i) => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: HW.card }} />)}
         </div>
       )}
 
       {/* Empty */}
       {!isLoading && orders.length === 0 && (
-        <div className="text-center py-20 rounded-xl" style={{ background: 'rgba(28,31,38,0.65)', border: '1px dashed #2d3139' }}>
-          <p className="text-sm font-medium" style={{ color: '#565a6a' }}>No orders found</p>
+        <div className="text-center py-20 rounded-xl" style={{ background: HW.card, border: `1px dashed ${HW.border}` }}>
+          <p className="text-sm font-medium" style={{ color: HW.dimmed }}>No orders found</p>
         </div>
       )}
 
       {/* Table */}
       {!isLoading && orders.length > 0 && (
-        <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(28,31,38,0.65)', border: '1px solid #2d3139' }}>
+        <div className="rounded-xl overflow-hidden" style={{ background: HW.card, border: `1px solid ${HW.border}` }}>
           <table className="w-full text-sm">
-            <thead style={{ background: 'rgba(34,37,46,0.70)' }}>
+            <thead style={{ background: HW.theadBg }}>
               <tr>
                 {['Order','Customer','Date','Est. Delivery','Status','Payment','Total',''].map((h, i) => (
-                  <th key={i} className={`text-left px-5 py-3 text-[10px] font-semibold uppercase tracking-wider ${['Customer','Date','Est. Delivery'].includes(h) ? 'hidden lg:table-cell' : ''}`}
-                    style={{ color: '#8b9098', borderBottom: '1px solid #2d3139' }}>
+                  <th key={i} className={`text-left px-5 py-4 text-xs font-bold uppercase tracking-widest ${['Customer','Date','Est. Delivery'].includes(h) ? 'hidden lg:table-cell' : ''}`}
+                    style={{ color: HW.text, borderBottom: `1px solid ${HW.borderInner}` }}>
                     {h}
                   </th>
                 ))}
@@ -298,60 +311,73 @@ export default function AdminOrdersPage() {
                 const st = STATUS_STYLE[order.status] || STATUS_STYLE.pending;
                 const pt = PAY_STYLE[order.payment_status] || PAY_STYLE.pending;
                 return (
-                  <tr key={order.id} className="hover:bg-[#22252e] transition-colors" style={{ borderTop: '1px solid #2d3139' }}>
+                  <tr key={order.id} className="transition-colors" style={{ borderTop: `1px solid ${HW.borderInner}` }}
+                    onMouseEnter={e => e.currentTarget.style.background = HW.hover}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
 
-                    <td className="px-5 py-3.5">
-                      <span className="font-mono text-xs font-semibold" style={{ color: '#f59e0b' }}>
+                    <td className="px-5 py-4">
+                      <span className="font-mono text-sm font-bold" style={{ color: HW.accent }}>
                         {order.order_number}
                       </span>
                     </td>
 
-                    <td className="px-5 py-3.5 hidden lg:table-cell">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 text-white"
-                          style={{ background: '#3b82f6' }}>
+                    <td className="px-5 py-4 hidden lg:table-cell">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 text-white"
+                          style={{ background: HW.activeBorder }}>
                           {(order.customer_name || order.user?.first_name || '?')[0].toUpperCase()}
                         </div>
-                        <span className="text-sm" style={{ color: '#d1d5db' }}>
+                        <span className="text-sm font-medium" style={{ color: HW.text }}>
                           {order.customer_name || order.user?.first_name || '—'}
                         </span>
                       </div>
                     </td>
 
-                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs tabular-nums" style={{ color: '#8b9098' }}>
+                    <td className="px-5 py-4 hidden lg:table-cell text-sm tabular-nums font-medium" style={{ color: HW.muted }}>
                       {new Date(order.created_at).toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
 
-                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs tabular-nums" style={{ color: order.estimated_delivery ? '#10b981' : '#565a6a' }}>
+                    <td className="px-5 py-4 hidden lg:table-cell text-sm tabular-nums font-medium" style={{ color: order.estimated_delivery ? '#34d399' : '#6b7280' }}>
                       {order.estimated_delivery
                         ? new Date(order.estimated_delivery + 'T00:00:00').toLocaleDateString('en-PK', { day: '2-digit', month: 'short' })
                         : '—'}
                     </td>
 
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide border"
+                    <td className="px-5 py-4">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide border"
                         style={{ background: st.bg, color: st.color, borderColor: st.border }}>
                         {order.status}
                       </span>
                     </td>
 
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold"
-                        style={{ background: pt.bg, color: pt.color }}>
-                        {pt.label}
-                      </span>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold"
+                          style={{ background: pt.bg, color: pt.color }}>
+                          {pt.label}
+                        </span>
+                        {order.payment_status === 'pending' && order.payment_method !== 'cod' && (
+                          <button
+                            onClick={() => { if (window.confirm(`Confirm you've verified payment for ${order.order_number} in your Easypaisa app?`)) confirmPaymentMutation.mutate(order.id); }}
+                            disabled={confirmPaymentMutation.isLoading}
+                            className="px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer transition-colors disabled:opacity-50"
+                            style={{ background: 'rgba(16,185,129,0.1)', color: '#10b981', border: '1px solid rgba(16,185,129,0.25)' }}>
+                            Confirm
+                          </button>
+                        )}
+                      </div>
                     </td>
 
-                    <td className="px-5 py-3.5 font-semibold tabular-nums text-sm text-white">
-                      PKR {Number(order.total_amount).toLocaleString()}
+                    <td className="px-5 py-4 tabular-nums">
+                      <span className="text-base font-bold" style={{ color: HW.text }}>PKR {Number(order.total_amount).toLocaleString()}</span>
                     </td>
 
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-4">
                       <button onClick={() => setModalOrder(order)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                        style={{ background: 'rgba(34,37,46,0.70)', color: '#8b9098', border: '1px solid #2d3139' }}
-                        onMouseEnter={e => { e.currentTarget.style.background = '#2d3139'; e.currentTarget.style.color = '#f1f2f4'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background = '#22252e'; e.currentTarget.style.color = '#8b9098'; }}>
+                        className="px-4 py-2 rounded-lg text-xs font-bold cursor-pointer transition-all"
+                        style={{ background: HW.accentBg, color: HW.accent, border: `1px solid ${HW.accentBorder}` }}
+                        onMouseEnter={e => { e.currentTarget.style.opacity = '0.8'; }}
+                        onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}>
                         Update
                       </button>
                     </td>

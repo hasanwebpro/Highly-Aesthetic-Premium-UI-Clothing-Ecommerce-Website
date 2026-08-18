@@ -44,6 +44,7 @@ from rest_framework.views import APIView
 from django.conf import settings
 from apps.orders.models import Order
 from core.events import EventBus, Events
+from core.permissions import IsAdmin
 from .models import PaymentTransaction
 from .strategies import PaymentStrategyFactory
 
@@ -80,10 +81,13 @@ class InitiatePaymentView(APIView):
             transaction_ref=transaction_ref,
         )
 
-        # Payments that resolve immediately (no gateway redirect):
-        # COD and Card both confirm on the spot.
-        # Easypaisa redirects to an external page → confirmed via callback.
-        immediate = result['success'] and not result.get('redirect_url')
+        # Payments that resolve immediately (no gateway redirect) AND are
+        # actually verified: COD confirms on the spot (nothing to verify —
+        # payment happens on delivery). Easypaisa is a manual-verification
+        # flow — it stays 'pending' until an admin confirms it via
+        # POST /orders/{id}/confirm-payment/ after checking their own
+        # Easypaisa app. See adapters.py for why payment_confirmed matters.
+        immediate = result['success'] and not result.get('redirect_url') and result.get('payment_confirmed', False)
 
         PaymentTransaction.objects.create(
             order=order,
@@ -117,14 +121,27 @@ class PaymentCallbackView(APIView):
     POST /api/v1/payments/callback/?gateway=easypaisa
     Handles IPN (Instant Payment Notification) from Easypaisa.
     This endpoint must be PUBLIC (AllowAny) as the gateway calls it directly.
+
+    SECURITY: no official Easypaisa merchant API credentials are configured
+    (EASYPAISA_HASH_KEY is blank), so there is currently no way to
+    cryptographically verify a callback actually came from Easypaisa. This
+    view refuses to touch any order/transaction state until that's true —
+    it must not be tricked into either marking an order 'paid' for free
+    (payment spoofing) or flipping a real in-progress order to 'failed'
+    (denial of service) based on unverified input.
     """
     permission_classes = [AllowAny]
 
     def post(self, request):
+        if not settings.EASYPAISA_HASH_KEY:
+            logger.warning('Easypaisa callback received but EASYPAISA_HASH_KEY is not configured — ignoring.')
+            return Response(
+                {'message': 'Automated Easypaisa verification is not configured.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         gateway = request.query_params.get('gateway', 'easypaisa')
         callback_data = request.data
-
-        # Verify the payment with the gateway's adapter
         order_number = callback_data.get('orderRefNum', '')
 
         try:
@@ -136,28 +153,71 @@ class PaymentCallbackView(APIView):
             logger.error(f"Callback for unknown order: {order_number}")
             return Response({'message': 'Transaction not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-        # Use the appropriate adapter to verify the callback hash
         from .adapters import EasypaisaAdapter
         adapter = EasypaisaAdapter()
         result = adapter.verify_payment(transaction.transaction_id, dict(callback_data))
 
-        transaction.status = 'success' if result['success'] else 'failed'
+        # Only a positively-verified callback may change state. An
+        # unverified/failed check leaves the transaction exactly as it was —
+        # still 'pending', awaiting manual admin confirmation — rather than
+        # letting an attacker flip it to 'failed' on demand.
+        if not result['success']:
+            logger.warning(f"Easypaisa callback failed verification for order {order_number}.")
+            return Response({'message': 'Verification failed.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        transaction.status = 'success'
         transaction.gateway_response = dict(callback_data)
         transaction.processed_at = timezone.now()
         transaction.save()
 
         order = transaction.order
-        order.payment_status = 'paid' if result['success'] else 'failed'
+        order.payment_status = 'paid'
         order.save()
 
-        if result['success']:
-            EventBus.publish(Events.PAYMENT_CONFIRMED, {
-                'order_id': order.id,
-                'order_number': order.order_number,
-                'user_id': order.user_id,
-            })
+        EventBus.publish(Events.PAYMENT_CONFIRMED, {
+            'order_id': order.id,
+            'order_number': order.order_number,
+            'user_id': order.user_id,
+        })
 
         return Response({'received': True})
+
+
+class ConfirmPaymentView(APIView):
+    """
+    POST /api/v1/payments/{order_id}/confirm/ [Admin]
+    Manual verification step for gateways with no automated callback (i.e.
+    Easypaisa today) — the admin checks their own Easypaisa app for the
+    matching transfer, then confirms it here. This is the ONLY path that
+    marks an Easypaisa order 'paid'; nothing customer-facing can do it.
+    """
+    permission_classes = [IsAdmin]
+
+    def post(self, request, order_id):
+        try:
+            order = Order.objects.get(pk=order_id)
+        except Order.DoesNotExist:
+            return Response({'message': 'Order not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if order.payment_status == 'paid':
+            return Response({'message': 'Order is already paid.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        transaction_obj = PaymentTransaction.objects.filter(order=order).order_by('-processed_at', '-id').first()
+        if transaction_obj:
+            transaction_obj.status = 'success'
+            transaction_obj.processed_at = timezone.now()
+            transaction_obj.save()
+
+        order.payment_status = 'paid'
+        order.save()
+
+        EventBus.publish(Events.PAYMENT_CONFIRMED, {
+            'order_id': order.id,
+            'order_number': order.order_number,
+            'user_id': order.user_id,
+        })
+
+        return Response({'message': 'Payment confirmed.', 'payment_status': order.payment_status})
 
 
 class PaymentStatusView(APIView):

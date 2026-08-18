@@ -94,7 +94,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'email', 'first_name', 'last_name', 'full_name',
-                  'phone', 'role', 'avatar_url', 'date_joined']
+                  'phone', 'role', 'avatar_url', 'admin_bg_url', 'date_joined']
         read_only_fields = ['id', 'email', 'role', 'date_joined']
 
     def get_full_name(self, obj):

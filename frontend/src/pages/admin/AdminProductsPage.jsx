@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { productsApi } from '../../api/products.api';
 import toast from 'react-hot-toast';
+import { useAdminTheme } from '../../components/layout/AdminLayout';
 
 function Stars({ rating }) {
   const r = parseFloat(rating) || 0;
   return (
     <div className="flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map(s => (
-        <svg key={s} className={`w-3 h-3 ${s <= Math.round(r) ? 'text-amber-400' : 'text-[#2d3139]'}`} fill="currentColor" viewBox="0 0 20 20">
+        <svg key={s} className="w-3 h-3" fill={s <= Math.round(r) ? '#f59e0b' : 'rgba(80,40,10,0.35)'} viewBox="0 0 20 20">
           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
         </svg>
       ))}
@@ -18,6 +19,7 @@ function Stars({ rating }) {
 }
 
 export default function AdminProductsPage() {
+  const HW = useAdminTheme();
   const queryClient = useQueryClient();
   const [search, setSearch]               = useState('');
   const [filterPublished, setFilterPublished] = useState('');
@@ -51,16 +53,16 @@ export default function AdminProductsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Products</h1>
-          <p className="text-sm mt-0.5" style={{ color: '#8b9098' }}>
+          <h1 className="text-3xl fire-text tracking-tight">Products</h1>
+          <p className="text-sm mt-0.5" style={{ color: HW.muted }}>
             {products.length} item{products.length !== 1 ? 's' : ''} in catalogue
           </p>
         </div>
         <Link to="/admin/products/new"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors"
-          style={{ background: '#3b82f6', color: '#fff' }}
-          onMouseEnter={e => e.currentTarget.style.background = '#2563eb'}
-          onMouseLeave={e => e.currentTarget.style.background = '#3b82f6'}>
+          style={{ background: HW.activeBorder, color: '#fff' }}
+          onMouseEnter={e => e.currentTarget.style.opacity = '0.82'}
+          onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
@@ -71,7 +73,7 @@ export default function AdminProductsPage() {
       {/* Filters + view toggle */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[180px] max-w-xs">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#565a6a' }}
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: HW.dimmed }}
             fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -88,7 +90,7 @@ export default function AdminProductsPage() {
         </select>
 
         {/* View toggle */}
-        <div className="flex rounded-lg overflow-hidden" style={{ border: '1px solid #2d3139' }}>
+        <div className="flex rounded-lg overflow-hidden" style={{ border: `1px solid ${HW.border}` }}>
           {[
             { v: 'table', icon: <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" /> },
             { v: 'grid',  icon: <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /> },
@@ -96,8 +98,8 @@ export default function AdminProductsPage() {
             <button key={v} onClick={() => setView(v)}
               className="px-3 py-2 cursor-pointer transition-colors"
               style={view === v
-                ? { background: '#3b82f6', color: '#fff' }
-                : { background: 'rgba(28,31,38,0.65)', color: '#8b9098' }}>
+                ? { background: HW.activeBorder, color: '#fff' }
+                : { background: HW.card, color: HW.muted }}>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>{icon}</svg>
             </button>
           ))}
@@ -109,25 +111,25 @@ export default function AdminProductsPage() {
         view === 'grid'
           ? <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {[...Array(8)].map((_, i) => (
-                <div key={i} className="rounded-xl overflow-hidden animate-pulse" style={{ background: 'rgba(28,31,38,0.65)' }}>
-                  <div className="aspect-[3/4]" style={{ background: 'rgba(34,37,46,0.70)' }} />
+                <div key={i} className="rounded-xl overflow-hidden animate-pulse" style={{ background: HW.card }}>
+                  <div className="aspect-[3/4]" style={{ background: HW.hover }} />
                   <div className="p-3 space-y-2">
-                    <div className="h-3 rounded w-3/4" style={{ background: 'rgba(34,37,46,0.70)' }} />
-                    <div className="h-3 rounded w-1/2" style={{ background: 'rgba(34,37,46,0.70)' }} />
+                    <div className="h-3 rounded w-3/4" style={{ background: HW.hover }} />
+                    <div className="h-3 rounded w-1/2" style={{ background: HW.hover }} />
                   </div>
                 </div>
               ))}
             </div>
           : <div className="space-y-2">
-              {[...Array(6)].map((_, i) => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: 'rgba(28,31,38,0.65)' }} />)}
+              {[...Array(6)].map((_, i) => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: HW.card }} />)}
             </div>
       )}
 
       {/* Empty */}
       {!isLoading && products.length === 0 && (
-        <div className="text-center py-20 rounded-xl" style={{ background: 'rgba(28,31,38,0.65)', border: '1px dashed #2d3139' }}>
-          <p className="font-semibold text-sm" style={{ color: '#565a6a' }}>No products found</p>
-          <p className="text-xs mt-1" style={{ color: '#3d424e' }}>Try adjusting your filters</p>
+        <div className="text-center py-20 rounded-xl" style={{ background: HW.card, border: `1px dashed ${HW.border}` }}>
+          <p className="font-semibold text-sm" style={{ color: HW.dimmed }}>No products found</p>
+          <p className="text-xs mt-1" style={{ color: HW.dimmed }}>Try adjusting your filters</p>
         </div>
       )}
 
@@ -138,15 +140,15 @@ export default function AdminProductsPage() {
             const pub = product.is_published;
             return (
               <div key={product.id} className="group rounded-xl overflow-hidden flex flex-col transition-all"
-                style={{ background: 'rgba(28,31,38,0.65)', border: '1px solid #2d3139' }}
-                onMouseEnter={e => e.currentTarget.style.borderColor = '#4d5260'}
-                onMouseLeave={e => e.currentTarget.style.borderColor = '#2d3139'}>
-                <div className="relative aspect-[3/4] overflow-hidden" style={{ background: 'rgba(34,37,46,0.70)' }}>
+                style={{ background: HW.card, border: `1px solid ${HW.border}` }}
+                onMouseEnter={e => e.currentTarget.style.borderColor = HW.accentBorder}
+                onMouseLeave={e => e.currentTarget.style.borderColor = HW.border}>
+                <div className="relative aspect-[3/4] overflow-hidden" style={{ background: HW.hover }}>
                   {product.primary_image
                     ? <img src={product.primary_image} alt={product.name}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                     : <div className="w-full h-full flex items-center justify-center">
-                        <svg className="w-10 h-10" style={{ color: '#3d424e' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+                        <svg className="w-10 h-10" style={{ color: HW.dimmed }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       </div>
@@ -164,7 +166,7 @@ export default function AdminProductsPage() {
                     <div className="flex gap-2 p-3 w-full">
                       <Link to={`/admin/products/${product.id}/edit`}
                         className="flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-center cursor-pointer text-white"
-                        style={{ background: 'rgba(59,130,246,0.8)' }}>
+                        style={{ background: 'rgba(0,0,0,0.75)' }}>
                         Edit
                       </Link>
                       <button
@@ -180,13 +182,13 @@ export default function AdminProductsPage() {
                 </div>
                 <div className="p-3 flex-1 flex flex-col gap-1">
                   {product.brand && (
-                    <p className="text-[9px] font-semibold uppercase tracking-wider" style={{ color: '#f59e0b' }}>
+                    <p className="text-[9px] font-semibold uppercase tracking-wider" style={{ color: '#fb7185' }}>
                       {product.brand}
                     </p>
                   )}
-                  <p className="text-xs font-semibold leading-tight line-clamp-2 text-white">{product.name}</p>
+                  <p className="text-xs font-semibold leading-tight line-clamp-2" style={{ color: HW.text }}>{product.name}</p>
                   <Stars rating={product.average_rating} />
-                  <p className="text-xs font-bold mt-auto text-white tabular-nums">
+                  <p className="text-xs font-bold mt-auto tabular-nums" style={{ color: HW.text }}>
                     PKR {Number(product.sale_price || product.base_price).toLocaleString()}
                   </p>
                 </div>
@@ -198,9 +200,9 @@ export default function AdminProductsPage() {
 
       {/* ── TABLE VIEW ── */}
       {!isLoading && products.length > 0 && view === 'table' && (
-        <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(28,31,38,0.65)', border: '1px solid #2d3139' }}>
+        <div className="rounded-xl overflow-hidden" style={{ background: HW.card, border: `1px solid ${HW.border}` }}>
           <table className="w-full text-sm">
-            <thead style={{ background: 'rgba(34,37,46,0.70)' }}>
+            <thead style={{ background: HW.theadBg }}>
               <tr>
                 {[
                   { label: 'Product',  cls: '' },
@@ -211,7 +213,7 @@ export default function AdminProductsPage() {
                   { label: '',         cls: '' },
                 ].map((h, i) => (
                   <th key={i} className={`text-left px-5 py-3 text-[10px] font-semibold uppercase tracking-wider ${h.cls}`}
-                    style={{ color: '#8b9098', borderBottom: '1px solid #2d3139' }}>
+                    style={{ color: HW.muted, borderBottom: `1px solid ${HW.borderInner}` }}>
                     {h.label}
                   </th>
                 ))}
@@ -221,25 +223,27 @@ export default function AdminProductsPage() {
               {products.map((product) => {
                 const pub = product.is_published;
                 return (
-                  <tr key={product.id} className="hover:bg-[#22252e] transition-colors" style={{ borderTop: '1px solid #2d3139' }}>
+                  <tr key={product.id} className="transition-colors" style={{ borderTop: `1px solid ${HW.borderInner}` }}
+                    onMouseEnter={e => e.currentTarget.style.background = HW.hover}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
 
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-14 rounded-lg overflow-hidden flex-shrink-0"
-                          style={{ background: 'rgba(34,37,46,0.70)', border: '1px solid #2d3139' }}>
+                          style={{ background: HW.hover, border: `1px solid ${HW.borderInner}` }}>
                           {product.primary_image
                             ? <img src={product.primary_image} alt={product.name} className="w-full h-full object-cover" />
                             : <div className="w-full h-full flex items-center justify-center">
-                                <svg className="w-5 h-5" style={{ color: '#3d424e' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                                <svg className="w-5 h-5" style={{ color: HW.dimmed }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14" />
                                 </svg>
                               </div>
                           }
                         </div>
                         <div>
-                          <p className="font-semibold truncate max-w-[180px] text-white">{product.name}</p>
+                          <p className="font-semibold truncate max-w-[180px]" style={{ color: HW.text }}>{product.name}</p>
                           {product.brand && (
-                            <p className="text-[10px] font-semibold uppercase tracking-wider mt-0.5" style={{ color: '#f59e0b' }}>
+                            <p className="text-[10px] font-semibold uppercase tracking-wider mt-0.5" style={{ color: '#fb7185' }}>
                               {product.brand}
                             </p>
                           )}
@@ -247,11 +251,11 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
 
-                    <td className="px-5 py-3.5 hidden md:table-cell text-sm" style={{ color: '#8b9098' }}>
+                    <td className="px-5 py-3.5 hidden md:table-cell text-sm" style={{ color: HW.muted }}>
                       {product.category_name || '—'}
                     </td>
 
-                    <td className="px-5 py-3.5 font-semibold tabular-nums text-white">
+                    <td className="px-5 py-3.5 font-semibold tabular-nums" style={{ color: HW.text }}>
                       PKR {Number(product.sale_price || product.base_price).toLocaleString()}
                       {product.sale_price && product.sale_price < product.base_price && (
                         <span className="ml-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full"
@@ -281,17 +285,17 @@ export default function AdminProductsPage() {
                       <div className="flex items-center gap-2">
                         <Link to={`/admin/products/${product.id}/edit`}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                          style={{ background: 'rgba(34,37,46,0.70)', color: '#3b82f6', border: '1px solid #2d3139' }}
-                          onMouseEnter={e => e.currentTarget.style.borderColor = '#3b82f6'}
-                          onMouseLeave={e => e.currentTarget.style.borderColor = '#2d3139'}>
+                          style={{ background: HW.card, color: HW.accent, border: `1px solid ${HW.border}` }}
+                          onMouseEnter={e => e.currentTarget.style.borderColor = HW.accentBorder}
+                          onMouseLeave={e => e.currentTarget.style.borderColor = HW.border}>
                           Edit
                         </Link>
                         <button
                           onClick={() => { if (window.confirm(`Delete "${product.name}"?`)) deleteMutation.mutate(product.id); }}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                          style={{ background: 'rgba(34,37,46,0.70)', color: '#ef4444', border: '1px solid #2d3139' }}
+                          style={{ background: HW.card, color: '#ef4444', border: `1px solid ${HW.border}` }}
                           onMouseEnter={e => e.currentTarget.style.borderColor = '#ef4444'}
-                          onMouseLeave={e => e.currentTarget.style.borderColor = '#2d3139'}>
+                          onMouseLeave={e => e.currentTarget.style.borderColor = HW.border}>
                           Delete
                         </button>
                       </div>

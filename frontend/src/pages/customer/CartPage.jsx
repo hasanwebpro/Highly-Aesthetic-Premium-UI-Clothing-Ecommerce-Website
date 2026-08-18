@@ -28,8 +28,8 @@ export default function CartPage() {
     try { await moveToCart(itemId); toast.success('Moved to cart'); }
     catch (err) { toast.error(err.response?.data?.message || 'Could not move item'); }
   };
-  const subtotal = items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
-  const discount = cart?.discount_amount || 0;
+  const subtotal = Number(cart?.subtotal ?? 0);
+  const discount = Number(cart?.totals?.discount_amount) || 0;
   const freeShipping = subtotal - discount >= 2000;
   const shipping = freeShipping ? 0 : 200;
   const total = subtotal - discount + shipping;

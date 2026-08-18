@@ -16,6 +16,12 @@ clothing_store.sql
 backend/.deps_hash
 frontend/.npm_hash
 
+# Portable ffmpeg build for local YouTube-music conversion (~300MB, Windows-
+# only, downloaded per-machine — see backend/apps/music/views.py).
+# Also covers backend/bin/cloudflared/ (self-host tunnel binary,
+# ~50MB, see scripts/open_website.bat). Never commit either.
+backend/bin/
+
 # Generated / runtime
 backend/staticfiles/
 backend/media/

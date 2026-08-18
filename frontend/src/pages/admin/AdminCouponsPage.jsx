@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../../api/client';
 import toast from 'react-hot-toast';
+import { useAdminTheme } from '../../components/layout/AdminLayout';
 
 const couponsApi = {
   getCoupons:   ()         => apiClient.get('/pricing/coupons/'),
@@ -25,6 +26,7 @@ function Field({ label, required, children }) {
 }
 
 export default function AdminCouponsPage() {
+  const HW = useAdminTheme();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm]         = useState(EMPTY);
@@ -83,17 +85,17 @@ export default function AdminCouponsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Coupons</h1>
-          <p className="text-sm mt-0.5" style={{ color: '#8b9098' }}>Create and manage discount codes</p>
+          <h1 className="text-3xl fire-text tracking-tight">Coupons</h1>
+          <p className="text-sm mt-0.5" style={{ color: HW.muted }}>Create and manage discount codes</p>
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-colors"
           style={showForm
             ? { background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.25)' }
-            : { background: '#3b82f6', color: '#fff', border: '1px solid transparent' }}
-          onMouseEnter={e => { if (!showForm) e.currentTarget.style.background = '#2563eb'; }}
-          onMouseLeave={e => { if (!showForm) e.currentTarget.style.background = '#3b82f6'; }}>
+            : { background: HW.activeBorder, color: '#fff', border: '1px solid transparent' }}
+          onMouseEnter={e => { if (!showForm) e.currentTarget.style.opacity = '0.82'; }}
+          onMouseLeave={e => { if (!showForm) e.currentTarget.style.opacity = '1'; }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             {showForm
               ? <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -106,9 +108,9 @@ export default function AdminCouponsPage() {
 
       {/* Create form */}
       {showForm && (
-        <div className="rounded-xl p-6 animate-fade-in-up" style={{ background: 'rgba(28,31,38,0.65)', border: '1px solid #2d3139' }}>
-          <h2 className="font-semibold text-white mb-1">Create New Coupon</h2>
-          <p className="text-xs mb-5" style={{ color: '#8b9098' }}>Fields marked * are required</p>
+        <div className="rounded-xl p-6 animate-fade-in-up" style={{ background: HW.card, border: `1px solid ${HW.border}` }}>
+          <h2 className="font-semibold mb-1" style={{ color: HW.text }}>Create New Coupon</h2>
+          <p className="text-xs mb-5" style={{ color: HW.muted }}>Fields marked * are required</p>
 
           <form onSubmit={handleCreate} className="grid grid-cols-2 md:grid-cols-3 gap-4">
 
@@ -148,12 +150,12 @@ export default function AdminCouponsPage() {
               <button type="button"
                 onClick={() => setForm({ ...form, is_active: !form.is_active })}
                 className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg cursor-pointer transition-colors"
-                style={{ background: 'rgba(34,37,46,0.70)', border: '1px solid #3d424e' }}>
-                <span className="text-sm font-medium" style={{ color: form.is_active ? '#10b981' : '#8b9098' }}>
+                style={{ background: HW.hover, border: `1px solid ${HW.borderInner}` }}>
+                <span className="text-sm font-medium" style={{ color: form.is_active ? '#10b981' : HW.muted }}>
                   {form.is_active ? 'Active' : 'Inactive'}
                 </span>
                 <div className="relative w-9 h-5 rounded-full transition-colors flex-shrink-0"
-                  style={{ background: form.is_active ? '#10b981' : '#3d424e' }}>
+                  style={{ background: form.is_active ? '#10b981' : HW.dimmed }}>
                   <span className="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all"
                     style={{ left: form.is_active ? '18px' : '2px' }} />
                 </div>
@@ -173,9 +175,9 @@ export default function AdminCouponsPage() {
             <div className="flex items-end">
               <button type="submit" disabled={createMutation.isLoading}
                 className="w-full py-2.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors disabled:opacity-50"
-                style={{ background: '#3b82f6', color: '#fff' }}
-                onMouseEnter={e => e.currentTarget.style.background = '#2563eb'}
-                onMouseLeave={e => e.currentTarget.style.background = '#3b82f6'}>
+                style={{ background: HW.activeBorder, color: '#fff' }}
+                onMouseEnter={e => e.currentTarget.style.opacity = '0.82'}
+                onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
                 {createMutation.isLoading ? 'Creating…' : 'Create Coupon'}
               </button>
             </div>
@@ -187,23 +189,23 @@ export default function AdminCouponsPage() {
       {/* Loading */}
       {isLoading && (
         <div className="space-y-2">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: 'rgba(28,31,38,0.65)' }} />)}
+          {[...Array(4)].map((_, i) => <div key={i} className="h-14 rounded-xl animate-pulse" style={{ background: HW.card }} />)}
         </div>
       )}
 
       {/* Empty */}
       {!isLoading && !data?.length && (
-        <div className="text-center py-20 rounded-xl" style={{ background: 'rgba(28,31,38,0.65)', border: '1px dashed #2d3139' }}>
-          <p className="font-semibold text-sm" style={{ color: '#565a6a' }}>No coupons yet</p>
-          <p className="text-xs mt-1" style={{ color: '#3d424e' }}>Create your first discount code above</p>
+        <div className="text-center py-20 rounded-xl" style={{ background: HW.card, border: `1px dashed ${HW.border}` }}>
+          <p className="font-semibold text-sm" style={{ color: HW.dimmed }}>No coupons yet</p>
+          <p className="text-xs mt-1" style={{ color: HW.dimmed }}>Create your first discount code above</p>
         </div>
       )}
 
       {/* Table */}
       {!isLoading && data?.length > 0 && (
-        <div className="rounded-xl overflow-hidden" style={{ background: 'rgba(28,31,38,0.65)', border: '1px solid #2d3139' }}>
+        <div className="rounded-xl overflow-hidden" style={{ background: HW.card, border: `1px solid ${HW.border}` }}>
           <table className="w-full text-sm">
-            <thead style={{ background: 'rgba(34,37,46,0.70)' }}>
+            <thead style={{ background: HW.theadBg }}>
               <tr>
                 {[
                   { label: 'Code',     cls: '' },
@@ -214,7 +216,7 @@ export default function AdminCouponsPage() {
                   { label: '',         cls: '' },
                 ].map((h, i) => (
                   <th key={i} className={`text-left px-5 py-3 text-[10px] font-semibold uppercase tracking-wider ${h.cls}`}
-                    style={{ color: '#8b9098', borderBottom: '1px solid #2d3139' }}>
+                    style={{ color: HW.muted, borderBottom: `1px solid ${HW.borderInner}` }}>
                     {h.label}
                   </th>
                 ))}
@@ -225,37 +227,38 @@ export default function AdminCouponsPage() {
                 const expired = isExpired(coupon.valid_until);
                 const active  = coupon.is_active && !expired;
                 return (
-                  <tr key={coupon.id}
-                    className="hover:bg-[#22252e] transition-colors"
-                    style={{ borderTop: '1px solid #2d3139', opacity: expired ? 0.6 : 1 }}>
+                  <tr key={coupon.id} className="transition-colors"
+                    style={{ borderTop: `1px solid ${HW.borderInner}`, opacity: expired ? 0.6 : 1 }}
+                    onMouseEnter={e => e.currentTarget.style.background = HW.hover}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
 
                     <td className="px-5 py-4">
                       <span className="font-mono font-bold text-xs px-2.5 py-1 rounded-lg"
-                        style={{ background: 'rgba(245,158,11,0.1)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.2)', letterSpacing: '0.1em' }}>
+                        style={{ background: 'rgba(220,38,38,0.12)', color: '#fb7185', border: '1px solid rgba(220,38,38,0.28)', letterSpacing: '0.1em' }}>
                         {coupon.code}
                       </span>
                     </td>
 
                     <td className="px-5 py-4">
-                      <span className="font-semibold tabular-nums text-white">
+                      <span className="font-semibold tabular-nums" style={{ color: HW.text }}>
                         {coupon.type === 'percentage' ? `${coupon.value}%` : `PKR ${Number(coupon.value).toLocaleString()}`}
                       </span>
                       {Number(coupon.min_order_value) > 0 && (
-                        <span className="text-[10px] ml-1.5" style={{ color: '#8b9098' }}>
+                        <span className="text-[10px] ml-1.5" style={{ color: HW.muted }}>
                           min PKR {Number(coupon.min_order_value).toLocaleString()}
                         </span>
                       )}
                     </td>
 
                     <td className="px-5 py-4 hidden md:table-cell">
-                      <span className="text-sm tabular-nums" style={{ color: '#d1d5db' }}>
+                      <span className="text-sm tabular-nums" style={{ color: HW.text }}>
                         {coupon.used_count}
-                        <span style={{ color: '#565a6a' }}> / {coupon.max_uses ?? '∞'}</span>
+                        <span style={{ color: HW.dimmed }}> / {coupon.max_uses ?? '∞'}</span>
                       </span>
                     </td>
 
                     <td className="px-5 py-4 hidden md:table-cell text-sm tabular-nums"
-                      style={{ color: expired ? '#ef4444' : '#8b9098' }}>
+                      style={{ color: expired ? '#ef4444' : HW.muted }}>
                       {new Date(coupon.valid_until).toLocaleDateString('en-PK', { day: '2-digit', month: 'short', year: 'numeric' })}
                       {expired && (
                         <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold"
@@ -271,9 +274,9 @@ export default function AdminCouponsPage() {
                           ? { background: 'rgba(16,185,129,0.1)', color: '#10b981', borderColor: 'rgba(16,185,129,0.25)' }
                           : expired
                           ? { background: 'rgba(239,68,68,0.08)', color: '#ef4444', borderColor: 'rgba(239,68,68,0.2)' }
-                          : { background: 'rgba(34,37,46,0.70)', color: '#8b9098', borderColor: '#3d424e' }}>
+                          : { background: HW.hover, color: HW.muted, borderColor: HW.borderInner }}>
                         <span className="w-1.5 h-1.5 rounded-full"
-                          style={{ background: active ? '#10b981' : expired ? '#ef4444' : '#565a6a' }} />
+                          style={{ background: active ? '#10b981' : expired ? '#ef4444' : HW.dimmed }} />
                         {active ? 'Active' : expired ? 'Expired' : 'Inactive'}
                       </span>
                     </td>
@@ -284,18 +287,18 @@ export default function AdminCouponsPage() {
                           onClick={() => toggleMutation.mutate({ id: coupon.id, is_active: !coupon.is_active })}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                           style={coupon.is_active
-                            ? { background: 'rgba(34,37,46,0.70)', color: '#f59e0b', border: '1px solid #2d3139' }
-                            : { background: 'rgba(34,37,46,0.70)', color: '#10b981', border: '1px solid #2d3139' }}
-                          onMouseEnter={e => e.currentTarget.style.borderColor = '#4d5260'}
-                          onMouseLeave={e => e.currentTarget.style.borderColor = '#2d3139'}>
+                            ? { background: HW.card, color: '#f59e0b', border: `1px solid ${HW.border}` }
+                            : { background: HW.card, color: '#10b981', border: `1px solid ${HW.border}` }}
+                          onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(200,130,20,0.4)'}
+                          onMouseLeave={e => e.currentTarget.style.borderColor = HW.border}>
                           {coupon.is_active ? 'Disable' : 'Enable'}
                         </button>
                         <button
                           onClick={() => { if (window.confirm(`Delete "${coupon.code}"?`)) deleteMutation.mutate(coupon.id); }}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                          style={{ background: 'rgba(34,37,46,0.70)', color: '#ef4444', border: '1px solid #2d3139' }}
+                          style={{ background: HW.card, color: '#ef4444', border: `1px solid ${HW.border}` }}
                           onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(239,68,68,0.4)'}
-                          onMouseLeave={e => e.currentTarget.style.borderColor = '#2d3139'}>
+                          onMouseLeave={e => e.currentTarget.style.borderColor = HW.border}>
                           Delete
                         </button>
                       </div>

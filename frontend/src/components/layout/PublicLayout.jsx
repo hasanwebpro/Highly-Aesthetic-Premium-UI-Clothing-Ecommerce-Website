@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import SupportChat from '../support/SupportChat';
+import BackgroundMusicPlayer from './BackgroundMusicPlayer';
 
 export default function PublicLayout() {
   return (
@@ -12,6 +13,7 @@ export default function PublicLayout() {
       </main>
       <Footer />
       <SupportChat />
+      <BackgroundMusicPlayer />
     </div>
   );
 }

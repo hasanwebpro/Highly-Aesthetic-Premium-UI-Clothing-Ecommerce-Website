@@ -46,6 +46,7 @@ from rest_framework import status, generics
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenRefreshView
 from rest_framework_simplejwt.tokens import RefreshToken, AccessToken
@@ -109,6 +110,8 @@ def _clear_refresh_cookie(response) -> None:
 class LoginView(APIView):
     """POST /api/v1/auth/login/"""
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -321,6 +324,67 @@ class AdminUserDetailView(generics.RetrieveUpdateAPIView):
 
     def perform_destroy(self, instance):
         user_repo.deactivate(instance.id)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Admin background persistence
+# ─────────────────────────────────────────────────────────────────────────────
+
+class AdminBgView(APIView):
+    """GET /PATCH /DELETE  /api/v1/auth/admin-bg/  [Admin only]"""
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        return Response({'bg_url': request.user.admin_bg_url})
+
+    def patch(self, request):
+        url = (request.data.get('url') or '').strip()
+        request.user.admin_bg_url = url or None
+        request.user.save(update_fields=['admin_bg_url'])
+        return Response({'bg_url': request.user.admin_bg_url})
+
+    def delete(self, request):
+        request.user.admin_bg_url = None
+        request.user.save(update_fields=['admin_bg_url'])
+        return Response({'bg_url': None})
+
+
+class AdminBgUploadView(APIView):
+    """POST /api/v1/auth/admin-bg/upload/  — multipart image upload [Admin only]"""
+    permission_classes = [IsAdmin]
+
+    def post(self, request):
+        import os
+        from pathlib import Path
+
+        image = request.FILES.get('image')
+        if not image:
+            return Response({'error': 'No image file provided.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        allowed_types = {'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/webm', 'video/mp4'}
+        if image.content_type not in allowed_types:
+            return Response({'error': 'Unsupported type. Use JPEG, PNG, WebP, GIF, WebM, or MP4.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        is_video = image.content_type in {'video/webm', 'video/mp4'}
+        size_limit = 50 * 1024 * 1024 if is_video else 10 * 1024 * 1024
+        if image.size > size_limit:
+            limit_label = '50 MB' if is_video else '10 MB'
+            return Response({'error': f'File must be under {limit_label}.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        ext = os.path.splitext(image.name)[1].lower() or '.jpg'
+        filename = f"admin_bg_{request.user.id}{ext}"
+        dest_dir = Path(settings.MEDIA_ROOT) / 'admin_backgrounds'
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest_path = dest_dir / filename
+
+        with open(dest_path, 'wb+') as f:
+            for chunk in image.chunks():
+                f.write(chunk)
+
+        url = request.build_absolute_uri(f"{settings.MEDIA_URL}admin_backgrounds/{filename}")
+        request.user.admin_bg_url = url
+        request.user.save(update_fields=['admin_bg_url'])
+        return Response({'bg_url': url}, status=status.HTTP_201_CREATED)
 
 
 class GoogleAuthView(APIView):

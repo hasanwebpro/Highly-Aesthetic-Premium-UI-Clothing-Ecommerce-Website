@@ -19,25 +19,34 @@ Works with  : Strategy pattern (strategies.py) — Strategy picks WHICH gateway 
 
 NOTE ON SANDBOX IMPLEMENTATIONS:
 ---------------------------------
-EasypaisaAdapter and CardAdapter are intentionally sandbox/manual implementations.
-The Adapter pattern is a STRUCTURAL pattern — its value is in the interface
-normalization, not in whether a live third-party API is being called.
+EasypaisaAdapter is an intentional manual-verification implementation: no
+official Easypaisa merchant API credentials are configured, so nothing here
+can cryptographically prove a payment happened. initiate_payment() marks the
+result payment_confirmed=False, so InitiatePaymentView leaves the order
+'pending' rather than 'paid' — an admin confirms manually via
+POST /orders/{id}/confirm-payment/ after checking their own Easypaisa app.
+verify_payment() likewise always refuses (returns success=False): there is no
+real signature to check, so it must not rubber-stamp anything.
+
+CardAdapter is deliberately NOT wired into PaymentStrategyFactory — collecting
+raw card numbers on our own server without a real, PCI-compliant processor
+(hosted fields / tokenization) is a liability, not just an unfinished feature.
+The class is kept as a reference for whoever integrates a real processor
+later; nothing in the app currently calls it.
 
 Proof the pattern is correctly applied:
   - OrderService calls adapter.initiate_payment() without knowing the gateway type.
-  - Adding a real Easypaisa API or a Google Pay gateway requires creating ONE new
-    class that implements PaymentGatewayInterface. Zero changes to OrderService,
-    CartService, views, or any other file.
+  - Adding a real Easypaisa API or a real card processor requires creating ONE
+    new/updated class that implements PaymentGatewayInterface. Zero changes to
+    OrderService, CartService, views, or any other file.
   - Removing a gateway is equally isolated — delete the adapter class and remove
     one entry from STRATEGIES. Nothing else breaks.
 
 This is exactly what the Adapter pattern guarantees: the calling code is
 completely decoupled from the concrete implementation behind the interface.
-Real API credentials (Easypaisa storeId/hashKey) are already wired in settings
-and EasypaisaAdapter already reads them — upgrading from manual to automated
-verification is a change inside this file only.
 """
 import hashlib
+import hmac
 import logging
 from abc import ABC, abstractmethod
 from django.conf import settings
@@ -92,15 +101,44 @@ class EasypaisaAdapter(PaymentGatewayInterface):
                 'transaction_ref': transaction_ref,
             },
             'form_data': {},
+            # Customer-supplied transaction ID is unverified until an admin
+            # checks the merchant's own Easypaisa app and confirms manually.
+            'payment_confirmed': False,
         }
 
     def verify_payment(self, transaction_id: str, raw_callback: dict) -> dict:
-        # Manual verification: merchant checks their Easypaisa app.
-        # Automated verification requires official merchant API credentials.
+        # PaymentCallbackView already refuses to call this unless
+        # EASYPAISA_HASH_KEY is configured, but guard here too in case this
+        # adapter is ever called from elsewhere.
+        hash_key = settings.EASYPAISA_HASH_KEY
+        if not hash_key:
+            return {
+                'success': False,
+                'transaction_id': transaction_id,
+                'message': 'Automated Easypaisa verification is not configured. An admin must confirm this payment manually.',
+            }
+
+        # HMAC-SHA256 over the callback's own fields, keyed by the merchant
+        # hash key — the standard shape of a payment-gateway signature check.
+        # NOTE: confirm the exact field name/ordering Easypaisa's real IPN
+        # payload uses (see their merchant API docs) before relying on this
+        # in production — this has not been tested against a live callback.
+        submitted_hash = raw_callback.get('secureHash', '')
+        signable_fields = {k: v for k, v in raw_callback.items() if k != 'secureHash'}
+        payload = '&'.join(f'{k}={signable_fields[k]}' for k in sorted(signable_fields))
+        expected_hash = hmac.new(hash_key.encode(), payload.encode(), hashlib.sha256).hexdigest()
+
+        if not submitted_hash or not hmac.compare_digest(submitted_hash, expected_hash):
+            return {
+                'success': False,
+                'transaction_id': transaction_id,
+                'message': 'Callback signature verification failed.',
+            }
+
         return {
             'success': True,
             'transaction_id': transaction_id,
-            'message': 'Transaction recorded. Merchant will verify manually.',
+            'message': 'Payment verified via Easypaisa signature check.',
         }
 
 

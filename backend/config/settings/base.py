@@ -44,6 +44,7 @@ LOCAL_APPS = [
     'apps.analytics',
     'apps.newsletter',
     'apps.support',
+    'apps.music',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -147,6 +148,19 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'core.pagination.StandardResultsPagination',
     'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/min',
+        'user': '300/min',
+        # Scoped rates for endpoints with a real abuse cost — brute-forcing
+        # login, or hammering the YouTube-conversion endpoint (each request
+        # can run a real subprocess for up to ~45s).
+        'login': '10/min',
+        'track_upload': '10/hour',
+    },
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
         'rest_framework.filters.SearchFilter',

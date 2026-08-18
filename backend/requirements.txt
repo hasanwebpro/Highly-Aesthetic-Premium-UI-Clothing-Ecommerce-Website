@@ -11,7 +11,12 @@ pytest==8.2.2
 pytest-django==4.8.0
 factory-boy==3.3.0
 coverage==7.5.4
-gunicorn==22.0.0
 whitenoise==6.7.0
 google-auth==2.53.0
 requests==2.34.2
+yt-dlp==2026.7.4
+sentry-sdk==2.19.2
+# WSGI server for scripts/open_website.bat (self-host). gunicorn doesn't run
+# on Windows at all (hard-imports `fcntl`, a Unix-only module) — waitress is
+# the pure-Python equivalent.
+waitress==3.0.2

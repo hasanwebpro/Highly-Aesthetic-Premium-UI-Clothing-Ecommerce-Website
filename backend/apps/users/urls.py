@@ -21,4 +21,8 @@ urlpatterns = [
     # Admin
     path('users/',           views.AdminUserListView.as_view(),        name='admin-user-list'),
     path('users/<int:pk>/',  views.AdminUserDetailView.as_view(),      name='admin-user-detail'),
+
+    # Admin background
+    path('admin-bg/',         views.AdminBgView.as_view(),             name='admin-bg'),
+    path('admin-bg/upload/',  views.AdminBgUploadView.as_view(),       name='admin-bg-upload'),
 ]

@@ -57,6 +57,7 @@ import AdminProductsPage from './pages/admin/AdminProductsPage';
 import AdminCouponsPage from './pages/admin/AdminCouponsPage';
 import AdminReviewsPage from './pages/admin/AdminReviewsPage';
 import AdminProductFormPage from './pages/admin/AdminProductFormPage';
+import AdminMusicPage from './pages/admin/AdminMusicPage';
 
 // Splash runs once ever per browser — never again after first view
 const SPLASH_MIN_MS = 2800;
@@ -147,6 +148,7 @@ export default function App() {
             <Route path="products/:id/edit" element={<AdminProductFormPage />} />
             <Route path="reviews" element={<AdminReviewsPage />} />
             <Route path="coupons" element={<AdminCouponsPage />} />
+            <Route path="music" element={<AdminMusicPage />} />
           </Route>
         </Route>
 

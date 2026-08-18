@@ -32,12 +32,39 @@ APP ROUTING STRUCTURE:
   /api/v1/analytics/   → apps/analytics/urls.py      (dashboard data)
   /api/v1/newsletter/  → apps/newsletter/urls.py     (email subscriptions)
 """
+import re
 from django.contrib import admin
-from django.urls import path, include
+from django.http import JsonResponse
+from django.urls import path, re_path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.utils.cache import patch_cache_control
+from django.views.static import serve as static_serve
+from core.db_manager import DatabaseManager
+from core.spa import serve_frontend
+
+
+def health_check(request):
+    """GET /health/ — for load balancers / uptime monitors. No auth, no
+    app-level dependencies beyond the database itself being reachable."""
+    healthy = DatabaseManager().is_healthy()
+    return JsonResponse({'status': 'ok' if healthy else 'unhealthy'}, status=200 if healthy else 503)
+
+
+def _serve_media_cached(request, path, document_root):
+    # Self-host only (see below) — django.views.static.serve() sets no
+    # Cache-Control at all, so every page view re-downloads every product
+    # photo from scratch over the host's home upload bandwidth. Django's
+    # storage renames a file rather than overwriting on a name collision,
+    # so a given media URL only ever points at one piece of content —
+    # caching it long-term is safe.
+    response = static_serve(request, path, document_root=document_root)
+    patch_cache_control(response, public=True, max_age=60 * 60 * 24 * 30)  # 30 days
+    return response
+
 
 urlpatterns = [
+    path('health/', health_check, name='health-check'),
     path('admin/', admin.site.urls),
 
     # API v1 — all app routes are namespaced under /api/v1/
@@ -54,8 +81,24 @@ urlpatterns = [
     path('api/v1/newsletter/',    include('apps.newsletter.urls')),
     path('api/v1/wishlist/',      include('apps.users.wishlist_urls')),
     path('api/v1/support/',       include('apps.support.urls')),
+    path('api/v1/music/',         include('apps.music.urls')),
 ]
 
-# Serve media files in development
+# Serve media files in development.
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Self-host only: same idea, but django.conf.urls.static.static() has its
+# own internal `if not settings.DEBUG: return []` guard, so it silently
+# no-ops here even with SERVE_MEDIA_LOCALLY set — build the pattern
+# directly instead, the same way static() does internally.
+elif getattr(settings, 'SERVE_MEDIA_LOCALLY', False):
+    media_prefix = settings.MEDIA_URL.lstrip('/')
+    urlpatterns += [
+        re_path(r'^%s(?P<path>.*)$' % re.escape(media_prefix), _serve_media_cached, {'document_root': settings.MEDIA_ROOT}),
+    ]
+
+# Self-host only: serve the built React app for every route not already
+# matched above. MUST stay last — it's a catch-all.
+if getattr(settings, 'SERVE_FRONTEND_LOCALLY', False):
+    urlpatterns += [re_path(r'^(?P<path>.*)$', serve_frontend)]

@@ -47,6 +47,34 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+class ForceHttpsSchemeMiddleware:
+    """
+    Self-host only (see config/settings/selfhost.py) — makes Django treat
+    every request as HTTPS.
+
+    WHY: the Cloudflare Tunnel terminates HTTPS at Cloudflare's edge and
+    forwards to gunicorn/waitress over plain HTTP on this machine, so
+    request.build_absolute_uri() and request.is_secure() would otherwise
+    both think the request is HTTP — generating http:// image/media URLs
+    on a page the browser loaded over https://, which browsers silently
+    block as mixed content.
+
+    Django's usual fix (SECURE_PROXY_SSL_HEADER) checks for the standard
+    X-Forwarded-Proto header, but cloudflared doesn't send that — it sends
+    a Cloudflare-specific `CF-Visitor: {"scheme":"https"}` header instead.
+    Rather than parse that JSON blob, this just forces the scheme outright:
+    in the self-host setup there's no legitimate way to reach this server
+    except through the (always-HTTPS) tunnel, so "is this request HTTPS"
+    always has one true answer here.
+    """
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        request.META['wsgi.url_scheme'] = 'https'
+        return self.get_response(request)
+
+
 class RequestLoggingMiddleware:
     """
     Logs every incoming request with method, path, status code, and duration.

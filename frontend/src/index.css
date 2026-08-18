@@ -189,8 +189,8 @@
   }
   .input-dark::placeholder { color: #565a6a; }
   .input-dark:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59,130,246,0.18);
+    border-color: var(--hw-active-border, rgba(185,28,28,0.75));
+    box-shadow: 0 0 0 3px var(--fire-glow2, rgba(185,28,28,0.14));
   }
   select.input-dark {
     appearance: none;
@@ -224,18 +224,22 @@
     box-shadow: 0 8px 32px -8px rgba(14,2,40,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
   }
 
-  /* Dark glass card */
+  /* Dark glass card — grey-transparent, no blue tint */
   .glass-card-dark {
-    background: rgba(13,13,20,0.55);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.07);
-    box-shadow: 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.055);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.095);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    transition: transform 0.26s cubic-bezier(0.4,0,0.2,1),
+                box-shadow 0.26s cubic-bezier(0.4,0,0.2,1),
+                border-color 0.22s ease;
   }
   .glass-card-dark:hover {
-    border-color: rgba(0,212,212,0.18);
-    box-shadow: 0 16px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,212,212,0.12),
-                inset 0 1px 0 rgba(255,255,255,0.10);
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.09),
+                inset 0 1px 0 rgba(255,255,255,0.09);
+    transform: translateY(-2px);
   }
 
   /* Luxury white card with depth shadow */
@@ -251,20 +255,23 @@
     transform: translateY(-4px);
   }
 
-  /* Admin dark stat card */
+  /* Admin dark stat card — grey-transparent glass, no blue tint */
   .admin-card {
     @apply relative rounded-xl overflow-hidden;
-    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.07);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.07);
-    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    background: rgba(255,255,255,0.055);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.095);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.26s cubic-bezier(0.4,0,0.2,1),
+                box-shadow 0.26s cubic-bezier(0.4,0,0.2,1),
+                border-color 0.22s ease;
   }
   .admin-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(0,212,212,0.18);
-    box-shadow: 0 16px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,212,212,0.12),
-                inset 0 1px 0 rgba(255,255,255,0.10);
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.48), 0 0 0 1px rgba(255,255,255,0.08),
+                inset 0 1px 0 rgba(255,255,255,0.09);
   }
 
   /* Gradient border card (glow ring on stat cards) */
@@ -307,7 +314,7 @@
     border: 1px solid rgba(255,255,255,0.08);
   }
 
-  /* ── Admin sidebar nav item ──────────────────────────────────────────── */
+  /* ── Admin sidebar nav item (legacy) ────────────────────────────────────── */
   .admin-nav-item {
     @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
            transition-all duration-200 cursor-pointer group;
@@ -324,6 +331,32 @@
     box-shadow: 0 4px 16px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.25);
   }
   .admin-nav-item.active svg { color: #ffffff; }
+
+  /* ── HW themed nav — CSS-driven, zero JS hover jitter ───────────────────── */
+  .admin-shell .hw-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    color: rgba(255,255,255,0.90);
+    border-left: 2px solid transparent;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    will-change: background, color;
+  }
+  .admin-shell .hw-nav-item:hover {
+    background: rgba(255,255,255,0.06);
+    color: #ffffff;
+  }
+  .admin-shell .hw-nav-item.hw-active {
+    background: var(--hw-active-bg, rgba(185,28,28,0.16));
+    color: var(--hw-active-text, #fb7185);
+    border-left-color: var(--hw-active-border, #dc2626);
+    font-weight: 600;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -420,6 +453,166 @@
   text-shadow: 0 0 20px rgba(0,212,212,.4), 0 0 40px rgba(0,212,212,.15);
 }
 
+/* ── Admin text — strong shadow makes white text legible on any bg ───────── */
+.admin-shell {
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 2px 10px rgba(0,0,0,0.55);
+}
+/* Fire/gradient texts use filter:drop-shadow via animation — don't inherit text-shadow */
+.admin-shell .fire-text,
+.admin-shell .fire-label {
+  text-shadow: none;
+}
+
+/* ── Admin panel typography (crisp UI font, overrides serif headings) ───── */
+.admin-shell,
+.admin-shell input,
+.admin-shell select,
+.admin-shell textarea,
+.admin-shell button {
+  font-family: 'Inter', 'Montserrat', system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
+}
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.018em;
+  font-feature-settings: 'cv02','cv03','cv04','ss01';
+}
+.admin-shell .tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* ── Fire / ember headings — blood-red → orange → fire, shimmering & glowing ── */
+@keyframes fireShift {
+  0%   { background-position:   0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position:   0% 50%; }
+}
+@keyframes fireGlow {
+  0%,100% { filter: drop-shadow(0 0 5px var(--fire-glow1, rgba(220,38,38,.45))) drop-shadow(0 0 13px var(--fire-glow2, rgba(249,115,22,.22))); }
+  50%     { filter: drop-shadow(0 0 11px var(--fire-glow1, rgba(249,115,22,.6)))  drop-shadow(0 0 24px var(--fire-glow2, rgba(220,38,38,.38))); }
+}
+.fire-text {
+  background: linear-gradient(92deg,
+    var(--fire-c1, #7f1d1d)  0%,
+    var(--fire-c2, #dc2626) 20%,
+    var(--fire-c3, #fbbf24) 50%,
+    var(--fire-c2, #dc2626) 80%,
+    var(--fire-c1, #7f1d1d) 100%);
+  background-size: 230% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-weight: 800;
+  animation: fireShift 6.5s ease-in-out infinite, fireGlow 3.2s ease-in-out infinite;
+}
+/* Smaller fiery label variant */
+.fire-label {
+  background: linear-gradient(92deg,
+    var(--fire-c2, #dc2626)  0%,
+    var(--fire-c3, #f97316) 40%,
+    var(--fire-c3, #fbbf24) 55%,
+    var(--fire-c3, #f97316) 70%,
+    var(--fire-c2, #dc2626) 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-weight: 700;
+  animation: fireShift 5s ease-in-out infinite;
+}
+/* ── Admin panel enhanced animations ────────────────────────────────────────── */
+
+/* Page navigation — fade + slide */
+@keyframes hw-page-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.993); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+.hw-page {
+  animation: hw-page-in 0.30s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+/* Staggered children of hw-page — cards/sections animate in sequence */
+.hw-page > * {
+  animation: hw-page-in 0.28s cubic-bezier(0.16,1,0.3,1) both;
+}
+.hw-page > *:nth-child(1)  { animation-delay: 0.04s; }
+.hw-page > *:nth-child(2)  { animation-delay: 0.08s; }
+.hw-page > *:nth-child(3)  { animation-delay: 0.12s; }
+.hw-page > *:nth-child(4)  { animation-delay: 0.16s; }
+.hw-page > *:nth-child(5)  { animation-delay: 0.20s; }
+.hw-page > *:nth-child(6)  { animation-delay: 0.24s; }
+.hw-page > *:nth-child(n+7) { animation-delay: 0.27s; }
+
+/* Nav icon — scales up on hover/active, springs back */
+.admin-shell .hw-nav-item svg {
+  transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), color 0.18s ease;
+}
+.admin-shell .hw-nav-item:hover svg {
+  transform: scale(1.22);
+}
+.admin-shell .hw-nav-item.hw-active svg {
+  transform: scale(1.30);
+  color: var(--hw-active-text, #fb7185);
+  filter: drop-shadow(0 0 4px var(--fire-glow1, rgba(220,38,38,.45)));
+}
+
+/* Admin shell scrollbar — themed to active color */
+.admin-shell ::-webkit-scrollbar { width: 5px; height: 5px; }
+.admin-shell ::-webkit-scrollbar-track { background: rgba(0,0,0,.15); }
+.admin-shell ::-webkit-scrollbar-thumb {
+  background: var(--hw-active-border, #dc2626);
+  border-radius: 6px;
+  opacity: .55;
+}
+.admin-shell ::-webkit-scrollbar-thumb:hover {
+  background: var(--hw-active-text, #fb7185);
+}
+
+/* Card hover lift — applies to all glass/admin cards inside admin shell */
+.admin-shell .rounded-xl,
+.admin-shell .rounded-2xl {
+  transition: transform 0.25s cubic-bezier(0.4,0,0.2,1),
+              box-shadow  0.25s cubic-bezier(0.4,0,0.2,1),
+              border-color 0.22s ease;
+}
+.admin-shell .rounded-xl:hover,
+.admin-shell .rounded-2xl:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.45);
+}
+
+/* Table rows — subtle slide-in + hover glow */
+@keyframes hw-row-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.admin-shell tbody tr {
+  animation: hw-row-in 0.22s cubic-bezier(0.16,1,0.3,1) both;
+  transition: background 0.16s ease;
+}
+.admin-shell tbody tr:nth-child(1)  { animation-delay: 0.04s; }
+.admin-shell tbody tr:nth-child(2)  { animation-delay: 0.07s; }
+.admin-shell tbody tr:nth-child(3)  { animation-delay: 0.10s; }
+.admin-shell tbody tr:nth-child(4)  { animation-delay: 0.13s; }
+.admin-shell tbody tr:nth-child(5)  { animation-delay: 0.16s; }
+.admin-shell tbody tr:nth-child(n+6) { animation-delay: 0.18s; }
+
+/* Button press micro-feedback */
+.admin-shell button:not(:disabled):active {
+  transform: scale(0.962) !important;
+  transition: transform 0.08s ease;
+}
+
+/* Swatch pulse on selection — keyframe reuse from existing hw-candle */
+@keyframes hw-swatch-pop {
+  0%   { transform: scale(1.28); }
+  45%  { transform: scale(1.42); }
+  100% { transform: scale(1.28); }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    STRUCTURAL EFFECTS
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -494,6 +687,168 @@
   border: 1px solid #f7f7f8;
 }
 ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ff006e, #00d4d4); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PREMIUM ADMIN ANIMATIONS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Page enter — staggered children */
+@keyframes hw-page-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.993); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+.hw-page {
+  animation: hw-page-in 0.30s cubic-bezier(0.16,1,0.3,1) both;
+}
+.hw-page > * {
+  animation: hw-page-in 0.28s cubic-bezier(0.16,1,0.3,1) both;
+}
+.hw-page > *:nth-child(1)  { animation-delay: 0.04s; }
+.hw-page > *:nth-child(2)  { animation-delay: 0.08s; }
+.hw-page > *:nth-child(3)  { animation-delay: 0.12s; }
+.hw-page > *:nth-child(4)  { animation-delay: 0.16s; }
+.hw-page > *:nth-child(5)  { animation-delay: 0.20s; }
+.hw-page > *:nth-child(n+6){ animation-delay: 0.24s; }
+
+/* Nav — CSS-driven theming, zero-jitter */
+.admin-shell .hw-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  color: rgba(255,255,255,0.72);
+  border-left: 2px solid transparent;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  will-change: background, color;
+}
+.admin-shell .hw-nav-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+.admin-shell .hw-nav-item.hw-active {
+  background: var(--hw-active-bg, rgba(185,28,28,0.16));
+  color: var(--hw-active-text, #fb7185);
+  border-left-color: var(--hw-active-border, #dc2626);
+  font-weight: 600;
+  transform: translateX(0);
+}
+
+/* Nav icon spring */
+.admin-shell .hw-nav-item svg {
+  transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), color 0.18s ease;
+  flex-shrink: 0;
+}
+.admin-shell .hw-nav-item:hover svg {
+  transform: scale(1.22);
+}
+.admin-shell .hw-nav-item.hw-active svg {
+  transform: scale(1.30);
+  color: var(--hw-active-text, #fb7185);
+  filter: drop-shadow(0 0 4px var(--fire-glow1, rgba(220,38,38,.45)));
+}
+
+/* Table rows — slide-in with stagger */
+@keyframes hw-row-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.admin-shell tbody tr {
+  animation: hw-row-in 0.20s cubic-bezier(0.16,1,0.3,1) both;
+  transition: background 0.14s ease;
+}
+.admin-shell tbody tr:nth-child(1)  { animation-delay: 0.03s; }
+.admin-shell tbody tr:nth-child(2)  { animation-delay: 0.06s; }
+.admin-shell tbody tr:nth-child(3)  { animation-delay: 0.09s; }
+.admin-shell tbody tr:nth-child(4)  { animation-delay: 0.12s; }
+.admin-shell tbody tr:nth-child(5)  { animation-delay: 0.15s; }
+.admin-shell tbody tr:nth-child(n+6){ animation-delay: 0.17s; }
+
+/* Card hover lift — all containers in admin panel */
+.admin-shell .rounded-xl,
+.admin-shell .rounded-2xl {
+  transition: transform 0.24s cubic-bezier(0.4,0,0.2,1),
+              box-shadow  0.24s cubic-bezier(0.4,0,0.2,1),
+              border-color 0.20s ease;
+}
+/* Only lift non-layout containers (not the sidebar/topbar) */
+.admin-shell main .rounded-xl:hover,
+.admin-shell main .rounded-2xl:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.42);
+}
+
+/* Button micro-press */
+.admin-shell button:not(:disabled):active {
+  transform: scale(0.964) !important;
+  transition: transform 0.07s ease !important;
+}
+
+/* Input focus glow — uses theme CSS vars */
+.admin-shell input:not([type="file"]):focus,
+.admin-shell select:focus,
+.admin-shell textarea:focus {
+  outline: none;
+  border-color: var(--hw-active-border, rgba(185,28,28,0.75)) !important;
+  box-shadow: 0 0 0 3px var(--fire-glow2, rgba(185,28,28,0.14)) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Dropdown / modal — smooth fade+scale */
+@keyframes hw-dropdown-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0)     scale(1); }
+}
+@keyframes hw-modal-in {
+  from { opacity: 0; transform: scale(.94) translateY(16px); }
+  to   { opacity: 1; transform: scale(1)   translateY(0); }
+}
+.admin-dropdown {
+  animation: hw-dropdown-in 0.18s cubic-bezier(0.4,0,0.2,1) both;
+  transform-origin: top center;
+}
+.admin-modal {
+  animation: hw-modal-in 0.22s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+/* Themed scrollbar in admin shell */
+.admin-shell ::-webkit-scrollbar { width: 5px; height: 5px; }
+.admin-shell ::-webkit-scrollbar-track { background: rgba(0,0,0,.15); }
+.admin-shell ::-webkit-scrollbar-thumb {
+  background: var(--hw-active-border, #dc2626);
+  border-radius: 6px;
+  opacity: .55;
+}
+.admin-shell ::-webkit-scrollbar-thumb:hover {
+  background: var(--hw-active-text, #fb7185);
+}
+
+/* Badge/chip pop on mount */
+@keyframes hw-badge-pop {
+  0%  { transform: scale(.7); opacity: 0; }
+  70% { transform: scale(1.08); }
+  100%{ transform: scale(1);   opacity: 1; }
+}
+.admin-shell .badge { animation: hw-badge-pop 0.22s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+/* Skeleton shimmer — grey not blue */
+@keyframes hw-skeleton {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.admin-skeleton {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.05) 0%,
+    rgba(255,255,255,.11) 50%,
+    rgba(255,255,255,.05) 100%);
+  background-size: 200% 100%;
+  animation: hw-skeleton 1.6s ease-in-out infinite;
+  border-radius: 6px;
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    REDUCED MOTION

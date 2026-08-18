@@ -28,4 +28,16 @@ export const authApi = {
   // Admin
   getUsers: () => apiClient.get('/auth/users/'),
   updateUser: (id, data) => apiClient.patch(`/auth/users/${id}/`, data),
+
+  // Admin background
+  getAdminBg: () => apiClient.get('/auth/admin-bg/'),
+  setAdminBgUrl: (url) => apiClient.patch('/auth/admin-bg/', { url }),
+  clearAdminBg: () => apiClient.delete('/auth/admin-bg/'),
+  uploadAdminBg: (file) => {
+    const fd = new FormData();
+    fd.append('image', file);
+    return apiClient.post('/auth/admin-bg/upload/', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };

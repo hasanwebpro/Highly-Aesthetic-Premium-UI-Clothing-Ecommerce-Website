@@ -6,4 +6,5 @@ urlpatterns = [
     path('callback/',              views.PaymentCallbackView.as_view(),  name='payment-callback'),
     path('easypaisa-info/',        views.EasypaisaInfoView.as_view(),    name='easypaisa-info'),
     path('<int:order_id>/status/', views.PaymentStatusView.as_view(),    name='payment-status'),
+    path('<int:order_id>/confirm/', views.ConfirmPaymentView.as_view(),  name='payment-confirm'),
 ]
