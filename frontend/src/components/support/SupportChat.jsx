@@ -8,6 +8,7 @@
  */
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 
 const AGENT = { name: 'Maya', title: 'VOGUE Support' };
 
@@ -53,7 +54,11 @@ function botReply(text) {
 let idSeq = 0;
 const mkMsg = (from, text) => ({ id: ++idSeq, from, text, at: new Date() });
 
-export default function SupportChat() {
+// `mobile` shifts everything up to clear MobileShell's fixed bottom tab bar
+// (~4.5rem tall including its own safe-area padding) instead of sitting at
+// the screen edge like the desktop version does.
+export default function SupportChat({ mobile = false }) {
+  const { support_whatsapp_link } = useSiteSettings();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
     mkMsg('agent', `Hi! I'm ${AGENT.name} from ${AGENT.title}. 👋 How can I help you today?`),
@@ -81,12 +86,39 @@ export default function SupportChat() {
 
   return (
     <>
+      {/* WhatsApp — bottom-left corner, fully separate from the chat
+          launcher's cluster on the right, so nothing about the chat panel
+          opening/closing affects it. */}
+      {support_whatsapp_link && (
+        <a
+          href={support_whatsapp_link}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          className={`fixed z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-transform hover:scale-105 ${
+            mobile ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4' : 'bottom-5 left-5'
+          }`}
+          style={{ background: '#25D366', boxShadow: '0 8px 30px rgba(37,211,102,0.5)' }}
+        >
+          <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.472-.148-.67.15-.198.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
+            <path d="M12.02 2.003c-5.514 0-9.997 4.483-9.997 9.997 0 1.763.463 3.486 1.343 5.003L2 22l5.144-1.35a9.96 9.96 0 004.874 1.243h.004c5.514 0 9.997-4.483 9.997-9.997 0-2.671-1.04-5.182-2.929-7.071a9.935 9.935 0 00-7.07-2.822zm0 18.29a8.28 8.28 0 01-4.223-1.157l-.303-.18-3.053.801.815-2.977-.198-.306a8.263 8.263 0 01-1.267-4.421c0-4.577 3.726-8.303 8.306-8.303a8.245 8.245 0 015.87 2.433 8.245 8.245 0 012.432 5.871c0 4.579-3.726 8.305-8.303 8.305z" />
+          </svg>
+          <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+            <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-emerald-400 border-2 border-white" />
+          </span>
+        </a>
+      )}
+
       {/* Launcher */}
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="Chat with support"
-        className="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-transform hover:scale-105"
-        style={{ background: 'linear-gradient(135deg,#EC6EAD,#7b5ea7)', boxShadow: '0 8px 30px rgba(236,110,173,0.5)' }}
+        className={`fixed z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-transform hover:scale-105 ${
+          mobile ? 'bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4' : 'bottom-5 right-5'
+        } ${open ? '' : 'animate-glow'}`}
+        style={{ background: 'linear-gradient(135deg,#EC6EAD,#7b5ea7)', boxShadow: '0 8px 30px rgba(236,110,173,0.5)', '--glow-color': 'rgba(236,110,173,0.7)' }}
       >
         {open ? (
           <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -101,8 +133,10 @@ export default function SupportChat() {
 
       {/* Panel */}
       {open && (
-        <div className="fixed bottom-24 right-5 z-40 w-[360px] max-w-[calc(100vw-2.5rem)] rounded-2xl overflow-hidden shadow-2xl flex flex-col"
-          style={{ height: 480, background: '#fff', border: '1px solid #eee' }}>
+        <div className={`fixed z-40 w-[360px] max-w-[calc(100vw-2.5rem)] rounded-2xl overflow-hidden shadow-2xl flex flex-col ${
+            mobile ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))] right-4' : 'bottom-24 right-5'
+          }`}
+          style={{ height: mobile ? 'min(480px, 60vh)' : 480, background: '#fff', border: '1px solid #eee' }}>
           {/* Header */}
           <div className="px-4 py-3 flex items-center gap-3 text-white"
             style={{ background: 'linear-gradient(135deg,#EC6EAD,#7b5ea7)' }}>

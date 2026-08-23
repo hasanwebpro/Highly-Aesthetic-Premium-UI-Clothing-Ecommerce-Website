@@ -42,7 +42,7 @@ export default function MobileProductCarousel({ queryKey, queryFn, title, subtit
               </div>
             ))
           : products.map((product) => (
-              <div key={product.id} style={{ scrollSnapAlign: 'start' }}>
+              <div key={product.id} className="w-36 flex-shrink-0" style={{ scrollSnapAlign: 'start' }}>
                 <MobileProductCard product={product} />
               </div>
             ))

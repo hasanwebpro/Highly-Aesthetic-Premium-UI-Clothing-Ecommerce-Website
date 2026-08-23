@@ -82,8 +82,10 @@ class TrackListView(generics.ListAPIView):
 
 
 class TrackDetailView(generics.RetrieveDestroyAPIView):
-    """GET/DELETE /api/v1/music/tracks/{id}/ [Admin]. Tracks are immutable
-    once created — no update endpoint, just retrieve/delete."""
+    """GET/DELETE /api/v1/music/tracks/{id}/ [Admin]. The file itself is
+    immutable once uploaded — no re-upload/replace endpoint. Title and loop
+    window can still be changed after the fact, via TrackRenameView and
+    TrackLoopRangeView respectively, rather than a general PATCH here."""
     serializer_class = TrackSerializer
     permission_classes = [IsAdmin]
     queryset = Track.objects.all()
@@ -247,6 +249,67 @@ class TrackUploadView(APIView):
             )
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+class TrackRenameView(APIView):
+    """
+    PATCH /api/v1/music/tracks/{id}/rename/ [Admin]
+    Renames a track after the fact — e.g. the auto-filled YouTube title
+    wasn't what the admin wanted. The other mutable field on an otherwise
+    immutable Track, alongside TrackLoopRangeView's loop window.
+    """
+    permission_classes = [IsAdmin]
+
+    def patch(self, request, pk):
+        track = get_object_or_404(Track, pk=pk)
+        title = (request.data.get('title') or '').strip()
+        if not title:
+            return Response({'message': 'Title cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(title) > 255:
+            return Response({'message': 'Title is too long (max 255 characters).'}, status=status.HTTP_400_BAD_REQUEST)
+        track.title = title
+        track.save(update_fields=['title'])
+        return Response(TrackSerializer(track, context={'request': request}).data)
+
+
+class TrackLoopRangeView(APIView):
+    """
+    PATCH /api/v1/music/tracks/{id}/loop-range/ [Admin]
+    Sets which portion of the track actually repeats on the storefront —
+    e.g. skip a quiet intro and loop just the chorus. Body:
+    {loop_start_seconds, loop_end_seconds} (numbers, in seconds). Send both
+    as null/omit both to go back to looping the whole file. The only
+    mutable fields on an otherwise immutable Track (see TrackDetailView's
+    docstring) — deliberately its own endpoint rather than a general PATCH,
+    so nothing else about a track can be edited after the fact.
+    """
+    permission_classes = [IsAdmin]
+
+    def patch(self, request, pk):
+        track = get_object_or_404(Track, pk=pk)
+
+        def _clean(value):
+            if value in (None, ''):
+                return None
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                return 'invalid'
+
+        start = _clean(request.data.get('loop_start_seconds'))
+        end = _clean(request.data.get('loop_end_seconds'))
+
+        if start == 'invalid' or end == 'invalid':
+            return Response({'message': 'loop_start_seconds and loop_end_seconds must be numbers.'}, status=status.HTTP_400_BAD_REQUEST)
+        if (start is None) != (end is None):
+            return Response({'message': 'Provide both loop_start_seconds and loop_end_seconds, or neither.'}, status=status.HTTP_400_BAD_REQUEST)
+        if start is not None and (start < 0 or end <= start):
+            return Response({'message': 'loop_end_seconds must be greater than loop_start_seconds, and both must be 0 or more.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        track.loop_start_seconds = start
+        track.loop_end_seconds = end
+        track.save(update_fields=['loop_start_seconds', 'loop_end_seconds'])
+        return Response(TrackSerializer(track, context={'request': request}).data)
 
 
 class TrackClearActiveView(APIView):

@@ -11,6 +11,13 @@
  * hover Quick Add entirely — tapping the card goes to the product page,
  * same as most mobile shopping apps (Quick Add is a desktop-mouse
  * convenience, not something mobile commerce UX relies on).
+ *
+ * Sizing is the CALLER's job, not this component's: MobileProductCarousel
+ * wraps each card in a fixed-width flex-row item, while ProductGrid (used
+ * by ProductListPage/CategoryPage/SearchPage) places it directly in a CSS
+ * grid cell — this card just fills `w-full` either way instead of baking
+ * in a carousel-specific fixed width that would leave it misaligned inside
+ * a grid cell.
  */
 import { Link } from 'react-router-dom';
 import { useState, useCallback } from 'react';
@@ -52,7 +59,7 @@ export default function MobileProductCard({ product }) {
   return (
     <Link to={`/products/${product.slug}`}
       aria-label={`View ${product.name} — ${formatCurrency(price)}`}
-      className="block w-36 flex-shrink-0 active:opacity-80 transition-opacity">
+      className="block w-full active:opacity-80 transition-opacity">
       <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-ink-50 to-brand-50 aspect-[3/4]">
         {product.primary_image ? (
           <img src={product.primary_image} alt={product.name} loading="lazy"

@@ -15,16 +15,21 @@ function CategoryCard({ cat, delay }) {
   const href = cat.link || `/category/${cat.slug}`;
   return (
     <Link ref={ref} to={href}
-      className={`${className} group relative overflow-hidden rounded-2xl aspect-[4/3] block hover:shadow-2xl transition-all duration-400 hover:-translate-y-1 cursor-pointer`}
+      className={`${className} group relative overflow-hidden rounded-2xl aspect-square sm:aspect-[4/3] block hover:shadow-2xl transition-all duration-400 hover:-translate-y-1 cursor-pointer`}
       style={{ transitionDelay: `${delay}ms` }}>
       <img src={cat.image} alt={cat.name} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
       <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-      <span className={`absolute top-4 left-4 ${cat.badgeColor} text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-lg`}>{cat.badge}</span>
-      <div className="absolute bottom-0 left-0 right-0 p-5">
-        <h3 className="font-display font-bold text-white text-lg leading-tight">{cat.name}</h3>
-        <p className="text-sm text-white/70 mt-0.5">{cat.desc}</p>
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 mt-2 group-hover:gap-2.5 transition-all duration-200">
+      <span className={`absolute top-2 left-2 sm:top-4 sm:left-4 ${cat.badgeColor} text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-lg`}>{cat.badge}</span>
+      {/* Overlay text is capped to what a 2-col mobile tile (short + narrow)
+          can actually fit — full-size text here previously overflowed past
+          the tile's own top edge on mobile, since the card is much shorter
+          than on desktop's wider 3-col grid. Description is desktop-only;
+          title is clamped to one line as a safety net for longer names. */}
+      <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-5">
+        <h3 className="font-display font-bold text-white text-sm sm:text-lg leading-tight line-clamp-1">{cat.name}</h3>
+        <p className="hidden sm:block text-sm text-white/70 mt-0.5">{cat.desc}</p>
+        <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-white/90 mt-1.5 sm:mt-2 group-hover:gap-2.5 transition-all duration-200">
           Shop now
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
         </span>

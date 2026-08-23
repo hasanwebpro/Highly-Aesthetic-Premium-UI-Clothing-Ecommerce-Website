@@ -389,7 +389,7 @@ export default function CheckoutPage() {
                   </div>
 
                   {/* Province + City */}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="label">Province <span className="text-red-400">*</span></label>
                       <select className="input" value={newAddr.province}

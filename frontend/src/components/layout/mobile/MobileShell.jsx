@@ -6,10 +6,10 @@
  * for desktop) rather than a responsive variant of them, per the adaptive-
  * design decision: same data hooks, own presentation.
  *
- * Scope note: SupportChat and BackgroundMusicPlayer are desktop-only for
- * now — both are fixed-bottom widgets that would collide with this tab
- * bar. Repositioning them for mobile is a deliberate follow-up, not an
- * oversight.
+ * SupportChat and the WhatsApp button render here too, with `mobile` set so
+ * they sit above the tab bar instead of at the screen edge (see SupportChat's
+ * own `mobile` prop). BackgroundMusicPlayer has no visible UI at all — it's
+ * just an <audio> element — so it needs no positioning, only mounting.
  */
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
@@ -18,6 +18,8 @@ import { useCart } from '../../../context/CartContext';
 import { useSiteSettings } from '../../../hooks/useSiteSettings';
 import CartDrawer from '../../cart/CartDrawer';
 import TrackingScripts from '../TrackingScripts';
+import SupportChat from '../../support/SupportChat';
+import BackgroundMusicPlayer from '../BackgroundMusicPlayer';
 
 const MENU_LINKS = [
   { label: "Women's Fashion", to: '/category/women' },
@@ -159,6 +161,8 @@ export default function MobileShell({ children }) {
 
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
       <TrackingScripts />
+      <SupportChat mobile />
+      <BackgroundMusicPlayer />
     </div>
   );
 }

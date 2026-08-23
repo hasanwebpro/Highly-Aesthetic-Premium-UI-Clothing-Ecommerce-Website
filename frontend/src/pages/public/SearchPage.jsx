@@ -65,7 +65,7 @@ export default function SearchPage() {
         <>
           <ProductGrid products={products} isLoading={isLoading} />
           {totalPages > 1 && (
-            <div className="flex justify-center gap-2 mt-10">
+            <div className="flex flex-wrap justify-center gap-2 mt-10">
               <button onClick={() => setPage(page - 1)} disabled={page === 1} className="btn-secondary px-4 py-2 disabled:opacity-40">← Prev</button>
               {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => (
                 <button

@@ -1356,6 +1356,18 @@ function OperationsTab({ HW }) {
     onError: (err) => toast.error(err.response?.data?.message || 'Could not save changes'),
   });
 
+  // Background image stays immediate (same pattern as Hero Character Art's
+  // artwork) — only the toggle/message go through the draft-then-Save flow.
+  const imageMutation = useMutation({
+    mutationFn: (payload) => siteSettingsApi.updateSettings(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['admin-site-settings']);
+      queryClient.invalidateQueries(['public-site-settings']);
+      toast.success('Maintenance background updated');
+    },
+    onError: (err) => toast.error(err.response?.data?.message || 'Could not save changes'),
+  });
+
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
@@ -1396,6 +1408,16 @@ function OperationsTab({ HW }) {
               value={form.maintenance_message} onChange={(e) => setForm({ ...form, maintenance_message: e.target.value })} />
           </div>
 
+          <div className="max-w-[220px]">
+            <ImageDropzone HW={HW} label="Background image" shape="rect"
+              hint={data?.maintenance_background_image_url
+                ? 'Shown behind the message — remove to go back to the default gradient'
+                : 'Optional — defaults to the current gradient background'}
+              currentUrl={data?.maintenance_background_image_url}
+              onSelect={(f) => imageMutation.mutate({ maintenance_background_image: f })}
+              onRemove={() => imageMutation.mutate({ maintenance_background_image: '' })} />
+          </div>
+
           {form.maintenance_mode && (
             <p className="text-[11px] leading-relaxed px-3 py-2.5 rounded-lg" style={{ background: 'rgba(239,68,68,0.08)', color: '#ef4444' }}>
               This hides the storefront's pages for visitors — it doesn't block the API directly, so it's a fit for "we're redesigning," not for taking payments fully offline.
@@ -1415,6 +1437,7 @@ function OperationsTab({ HW }) {
           <ScaledPreviewFrame maxHeight={420}>
             <MaintenancePage settingsOverride={{
               maintenance_message: form.maintenance_message || "We're making things even more beautiful. Back shortly.",
+              maintenance_background_image_url: data?.maintenance_background_image_url,
             }} />
           </ScaledPreviewFrame>
         </div>

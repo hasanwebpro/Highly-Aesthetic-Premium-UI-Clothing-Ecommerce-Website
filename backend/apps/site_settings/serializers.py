@@ -12,6 +12,7 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
     logo_url = serializers.SerializerMethodField()
     favicon_url = serializers.SerializerMethodField()
     hero_character_image_url = serializers.SerializerMethodField()
+    maintenance_background_image_url = serializers.SerializerMethodField()
     # Built once here (rather than in two different frontend components)
     # so Footer's social icon and FAQSection's "WhatsApp Support" button
     # can't ever construct the wa.me URL differently from each other.
@@ -30,14 +31,20 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             'social_instagram', 'social_facebook',
             'footer_privacy_url', 'footer_terms_url', 'footer_cookie_url',
             'maintenance_mode', 'maintenance_message',
+            'maintenance_background_image', 'maintenance_background_image_url',
+            'music_volume',
             'default_meta_description', 'ga_measurement_id', 'meta_pixel_id',
             'updated_at',
         ]
-        read_only_fields = ['logo_url', 'favicon_url', 'hero_character_image_url', 'support_whatsapp_link', 'updated_at']
+        read_only_fields = [
+            'logo_url', 'favicon_url', 'hero_character_image_url',
+            'maintenance_background_image_url', 'support_whatsapp_link', 'updated_at',
+        ]
         extra_kwargs = {
             'logo': {'write_only': True, 'required': False},
             'favicon': {'write_only': True, 'required': False},
             'hero_character_image': {'write_only': True, 'required': False},
+            'maintenance_background_image': {'write_only': True, 'required': False},
         }
 
     def get_support_whatsapp_link(self, obj):
@@ -60,6 +67,12 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         if obj.hero_character_image and request:
             return request.build_absolute_uri(obj.hero_character_image.url)
+        return None
+
+    def get_maintenance_background_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.maintenance_background_image and request:
+            return request.build_absolute_uri(obj.maintenance_background_image.url)
         return None
 
 

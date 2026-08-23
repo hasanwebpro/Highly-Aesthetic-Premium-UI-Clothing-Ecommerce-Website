@@ -1,7 +1,17 @@
 import ProductCard from './ProductCard';
+import MobileProductCard from './MobileProductCard';
 import { Skeleton } from '../ui/Skeleton';
+import { useIsMobileStorefront } from '../../hooks/useIsMobileStorefront';
 
+// ProductListPage/CategoryPage/SearchPage don't have full mobile-specific
+// page forks (only Home does) — but they all render through this one grid,
+// so swapping the card component here fixes the hover-only wishlist/Quick
+// Add controls (see MobileProductCard.jsx's own header for that bug)
+// everywhere at once, without needing to fork three separate pages just
+// for this. Desktop path (isMobile === false) is byte-for-byte unchanged.
 export default function ProductGrid({ products, isLoading, emptyMessage = 'No products found.' }) {
+  const isMobile = useIsMobileStorefront();
+  const Card = isMobile ? MobileProductCard : ProductCard;
   if (isLoading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -34,7 +44,7 @@ export default function ProductGrid({ products, isLoading, emptyMessage = 'No pr
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <Card key={product.id} product={product} />
       ))}
     </div>
   );

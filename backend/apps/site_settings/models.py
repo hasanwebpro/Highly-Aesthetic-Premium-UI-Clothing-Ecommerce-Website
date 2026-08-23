@@ -91,6 +91,17 @@ class SiteSettings(models.Model):
         max_length=300, blank=True,
         default="We're making things even more beautiful. Back shortly.",
     )
+    # Optional photo shown behind the maintenance message. Blank/null means
+    # "use the existing dark gradient" — MaintenancePage.jsx never changes
+    # the gradient's colors, it only layers a translucent version of them
+    # over this image when one is set, so text stays legible and removing
+    # the image always returns to exactly today's look.
+    maintenance_background_image = models.ImageField(upload_to='site_settings/', blank=True, null=True)
+    # Storefront background-music playback volume — admin-controlled only.
+    # BackgroundMusicPlayer.jsx has no customer-facing volume/mute control by
+    # design; visitors just hear whatever the admin sets here (or nothing,
+    # if the admin turns music off entirely via apps.music's clear-active).
+    music_volume = models.PositiveSmallIntegerField(default=35, help_text='0-100 — storefront background music volume.')
 
     # ── Tier 6: SEO & Tracking ────────────────────────────────────────────
     # Blank means "use the hardcoded default" (useSEO.js) / "not installed"

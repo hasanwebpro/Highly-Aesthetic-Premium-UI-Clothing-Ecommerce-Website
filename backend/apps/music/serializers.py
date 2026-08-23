@@ -18,6 +18,7 @@ class TrackSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'title', 'source_type', 'source_url', 'file_url',
             'duration_seconds', 'file_size_bytes', 'uploaded_by_name',
+            'loop_start_seconds', 'loop_end_seconds',
             'is_active', 'created_at',
         ]
         read_only_fields = fields

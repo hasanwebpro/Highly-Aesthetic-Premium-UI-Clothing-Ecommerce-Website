@@ -119,12 +119,30 @@ export default function ProductListPage() {
       <FilterChips />
 
       <div className="flex gap-8">
-        {/* Filter sidebar */}
-        <aside className={`${showFilter ? 'block' : 'hidden'} lg:block w-64 flex-shrink-0`}>
+        {/* Filter sidebar. On mobile, `showFilter` makes this a full-screen
+            overlay (its own close/apply header below) instead of an inline
+            256px column — inline would otherwise squeeze the product grid
+            down to almost nothing on a 375px-wide screen. Desktop (lg:) is
+            unchanged: always a static 256px column, ignoring showFilter. */}
+        <aside className={`${
+          showFilter ? 'fixed inset-0 z-50 bg-white overflow-y-auto p-5' : 'hidden'
+        } lg:block lg:static lg:z-auto lg:bg-transparent lg:overflow-visible lg:p-0 lg:w-64 lg:flex-shrink-0`}>
+          <div className="flex items-center justify-between mb-5 lg:hidden">
+            <h2 className="font-display text-lg font-bold text-ink-900">Filters</h2>
+            <button onClick={() => setShowFilter(false)} aria-label="Close filters"
+              className="w-9 h-9 flex items-center justify-center rounded-full active:bg-neutral-100">
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
           <ProductFilter
             searchParams={searchParams}
             onFilterChange={setParam}
           />
+          <button onClick={() => setShowFilter(false)} className="btn-primary w-full mt-6 lg:hidden">
+            Show results
+          </button>
         </aside>
 
         {/* Grid */}
@@ -133,7 +151,7 @@ export default function ProductListPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex justify-center gap-2 mt-10">
+            <div className="flex flex-wrap justify-center gap-2 mt-10">
               <button
                 onClick={() => setParam('page', currentPage - 1)}
                 disabled={currentPage === 1}

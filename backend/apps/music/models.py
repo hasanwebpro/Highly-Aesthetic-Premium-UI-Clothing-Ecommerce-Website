@@ -32,6 +32,13 @@ class Track(models.Model):
     file = models.FileField(upload_to='background_music/')
     duration_seconds = models.PositiveIntegerField(null=True, blank=True)
     file_size_bytes = models.PositiveIntegerField(null=True, blank=True)
+    # Which portion of the file actually repeats on the storefront — lets an
+    # admin skip a quiet intro/outro and loop just the best part instead of
+    # the whole track. Both null (the default) means "loop the whole file",
+    # exactly today's behavior. Set together or not at all — enforced in
+    # apps.music.views.TrackLoopRangeView, the only place that writes these.
+    loop_start_seconds = models.FloatField(null=True, blank=True)
+    loop_end_seconds = models.FloatField(null=True, blank=True)
     uploaded_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, related_name='music_tracks'
     )

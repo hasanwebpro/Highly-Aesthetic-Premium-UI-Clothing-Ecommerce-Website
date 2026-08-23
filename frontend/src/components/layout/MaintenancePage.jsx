@@ -5,12 +5,24 @@ import { useSiteSettings } from '../../hooks/useSiteSettings';
 // API access. That's an intentional, disclosed scope boundary (see
 // PublicLayout.jsx), not an oversight.
 export default function MaintenancePage({ settingsOverride } = {}) {
-  const { store_name, logo_url, maintenance_message } = useSiteSettings(settingsOverride);
+  const { store_name, logo_url, maintenance_message, maintenance_background_image_url } = useSiteSettings(settingsOverride);
+
+  // No image (or removed) → the exact same gradient this page has always
+  // used. With an image, the same gradient colors are layered on top of it
+  // at reduced opacity, purely so the white text/message stays legible over
+  // an arbitrary photo — the default look never changes.
+  const backgroundStyle = maintenance_background_image_url
+    ? {
+        backgroundImage: `linear-gradient(135deg, rgba(7,1,26,0.82) 0%, rgba(26,4,48,0.82) 45%, rgba(10,26,46,0.82) 100%), url(${maintenance_background_image_url})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }
+    : { background: 'linear-gradient(135deg, #07011a 0%, #1a0430 45%, #0a1a2e 100%)' };
 
   return (
     <div
       className="min-h-screen flex items-center justify-center text-center px-6 relative isolate overflow-hidden text-white"
-      style={{ background: 'linear-gradient(135deg, #07011a 0%, #1a0430 45%, #0a1a2e 100%)' }}
+      style={backgroundStyle}
     >
       <div className="absolute inset-0 -z-10 pointer-events-none"
         style={{ background: 'radial-gradient(ellipse 50% 45% at 50% 15%, rgba(0,210,210,0.16) 0%, transparent 65%)' }} />

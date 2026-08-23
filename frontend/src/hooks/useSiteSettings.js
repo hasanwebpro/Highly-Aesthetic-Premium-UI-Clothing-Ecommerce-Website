@@ -27,6 +27,8 @@ const DEFAULTS = {
   footer_cookie_url: '#',
   maintenance_mode: false,
   maintenance_message: "We're making things even more beautiful. Back shortly.",
+  maintenance_background_image_url: null,
+  music_volume: 35,
   default_meta_description: '',
   ga_measurement_id: '',
   meta_pixel_id: '',
