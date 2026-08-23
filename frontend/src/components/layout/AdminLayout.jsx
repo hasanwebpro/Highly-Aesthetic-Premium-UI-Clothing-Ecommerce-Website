@@ -92,6 +92,8 @@ const NAV = [
     icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg> },
   { to: '/admin/music',    label: 'Site Music',
     icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-2v13M9 19a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z" /></svg> },
+  { to: '/admin/customization', label: 'Website Customization',
+    icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M4 21v-7m0 0V3m0 11h4m6 7v-3m0 0V3m0 8h4m-16 5h4m6 0h4M4 14a2 2 0 100-4 2 2 0 000 4zm14-4a2 2 0 100-4 2 2 0 000 4z" /></svg> },
 ];
 
 // ── Deterministic particle arrays ─────────────────────────────────────────────
@@ -117,6 +119,7 @@ export default function AdminLayout() {
   const [musicOn,      setMusicOn]      = useState(false);
   const [clockFull,    setClockFull]    = useState('');
   const [clockMin,     setClockMin]     = useState('');
+  const [sessionLabel, setSessionLabel] = useState('Daylight session');
   const [fadeState,    setFadeState]    = useState('idle');
   const [bgPickerOpen, setBgPickerOpen] = useState(false);
   const [bgUrl,        setBgUrl]        = useState(null);
@@ -146,6 +149,12 @@ export default function AdminLayout() {
       const d = new Date();
       setClockFull(d.toLocaleTimeString('en-PK', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true }));
       setClockMin( d.toLocaleTimeString('en-PK', { hour:'2-digit', minute:'2-digit', hour12:true }));
+      const hour = d.getHours();
+      setSessionLabel(
+        hour >= 0  && hour < 5  ? 'Late night session' :
+        hour >= 5  && hour < 18 ? 'Daylight session' :
+        'Night session'
+      );
     };
     tick();
     const id = setInterval(tick, 1000);
@@ -496,8 +505,8 @@ export default function AdminLayout() {
           <div style={{ margin:'12px 12px 4px', padding:'7px 12px', borderRadius:8,
             background:theme.nightBg, border:`1px solid ${theme.nightBorder}`,
             display:'flex', alignItems:'center', gap:8 }}>
-            <span style={{ fontSize:12 }}>🌙</span>
-            <span style={{ fontSize:11, color:theme.nightText }}>Late night session</span>
+            <span style={{ fontSize:12 }}>{sessionLabel === 'Daylight session' ? '☀️' : '🌙'}</span>
+            <span style={{ fontSize:11, color:theme.nightText }}>{sessionLabel}</span>
             <span style={{ marginLeft:'auto', fontSize:11, color:theme.nightClock, fontVariantNumeric:'tabular-nums' }}>{clockMin}</span>
           </div>
 

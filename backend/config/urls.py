@@ -65,7 +65,16 @@ def _serve_media_cached(request, path, document_root):
 
 urlpatterns = [
     path('health/', health_check, name='health-check'),
-    path('admin/', admin.site.urls),
+    # Django's own built-in admin site — deliberately NOT at /admin/.
+    # The React app's own admin panel also lives at /admin/* client-side
+    # routes, and Django admin ships a catch_all_view (4.1+) that intercepts
+    # ANY unmatched path under /admin/ and redirects to ITS OWN login before
+    # our SPA catch-all below ever runs. That only stayed invisible because
+    # every /admin/* page was always reached via client-side React Router
+    # navigation (which never hits the server) — a direct link, bookmark, or
+    # hard refresh on any admin page would 302 to Django's login instead of
+    # loading the app. django-admin/ avoids the prefix collision entirely.
+    path('django-admin/', admin.site.urls),
 
     # API v1 — all app routes are namespaced under /api/v1/
     path('api/v1/auth/',          include('apps.users.urls')),
@@ -82,6 +91,7 @@ urlpatterns = [
     path('api/v1/wishlist/',      include('apps.users.wishlist_urls')),
     path('api/v1/support/',       include('apps.support.urls')),
     path('api/v1/music/',         include('apps.music.urls')),
+    path('api/v1/settings/',      include('apps.site_settings.urls')),
 ]
 
 # Serve media files in development.

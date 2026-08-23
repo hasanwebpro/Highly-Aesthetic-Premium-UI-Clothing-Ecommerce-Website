@@ -29,86 +29,46 @@
  *  - Homepage title: "VOGUE — Premium Fashion Pakistan"
  *  - Structured data for FAQs (JSON-LD injected via useSEO)
  */
-import { productsApi } from '../../api/products.api';
+import { lazy, Suspense } from 'react';
 import { useSEO } from '../../hooks/useSEO';
+import { useHomepageSections } from '../../hooks/useHomepageSections';
+import { useIsMobileStorefront } from '../../hooks/useIsMobileStorefront';
 import HeroSection from '../../components/sections/HeroSection';
-import StatsSection from '../../components/sections/StatsSection';
-import TrendingCategoriesSection from '../../components/sections/TrendingCategoriesSection';
-import CTABannerSection from '../../components/sections/CTABannerSection';
-import FeaturedProductsSection from '../../components/sections/FeaturedProductsSection';
-import TestimonialsSection from '../../components/sections/TestimonialsSection';
-import FAQSection from '../../components/sections/FAQSection';
-import NewsletterSection from '../../components/sections/NewsletterSection';
-import TrustBadgesSection from '../../components/sections/TrustBadgesSection';
-import PromoBannerSection from '../../components/sections/PromoBannerSection';
+import { SECTION_COMPONENTS } from '../../components/sections/homepageSectionRegistry';
+
+// Code-split: desktop never downloads the mobile carousel/card bundle.
+const MobileHomePage = lazy(() => import('./mobile/MobileHomePage'));
 
 export default function HomePage() {
+  const isMobile = useIsMobileStorefront();
+
+  // useSEO must run unconditionally either way — call it here once so
+  // both branches below get it, rather than duplicating the hook call
+  // (and its description string) inside MobileHomePage too.
   useSEO({
     title: null,
     description: 'Shop premium fashion for women, men & kids in Pakistan. Free delivery on orders over PKR 2,000. Easypaisa & COD accepted.',
   });
 
+  const sectionKeys = useHomepageSections();
+
+  if (isMobile) {
+    return (
+      <Suspense fallback={null}>
+        <MobileHomePage />
+      </Suspense>
+    );
+  }
+
   return (
     <div>
-      {/* 1. Hero — the first impression */}
+      {/* Hero — the first impression, always shown, always first */}
       <HeroSection />
 
-      {/* 2. Social proof numbers — immediate trust */}
-      <StatsSection />
-
-      {/* 3. Category discovery */}
-      <TrendingCategoriesSection />
-
-      {/* 4. Dual CTA banners — sale + new customer offer */}
-      <CTABannerSection />
-
-      {/* 5. Featured products — curated picks */}
-      <FeaturedProductsSection
-        queryKey={['products', 'featured']}
-        queryFn={() => productsApi.getFeatured().then((r) => r.data?.results || r.data)}
-        title="Featured Picks"
-        subtitle="Hand-Curated For You"
-        seeAllLink="/products?is_featured=true"
-        seeAllLabel="See all featured"
-        fallbackKey="featured"
-      />
-
-      {/* 6. New arrivals — recency/FOMO */}
-      <FeaturedProductsSection
-        queryKey={['products', 'new-in']}
-        queryFn={() => productsApi.getProducts({ ordering: '-created_at', page_size: 8 }).then((r) => r.data?.results || r.data)}
-        title="New In"
-        subtitle="Just Arrived"
-        seeAllLink="/products?ordering=-created_at"
-        seeAllLabel="View all new"
-        fallbackKey="new"
-      />
-
-      {/* 7. Trending — highest rated + most reviewed */}
-      <FeaturedProductsSection
-        queryKey={['products', 'trending']}
-        queryFn={() => productsApi.getProducts({ ordering: '-review_count', page_size: 8 }).then((r) => r.data?.results || r.data)}
-        title="Trending Right Now"
-        subtitle="Most Loved"
-        seeAllLink="/products?ordering=-review_count"
-        seeAllLabel="See what's trending"
-        fallbackKey="featured"
-      />
-
-      {/* 8. Sale countdown + brand marquee */}
-      <PromoBannerSection />
-
-      {/* 8. Social proof — testimonials */}
-      <TestimonialsSection />
-
-      {/* 8. FAQ — objection removal */}
-      <FAQSection />
-
-      {/* 9. Newsletter — email capture */}
-      <NewsletterSection />
-
-      {/* 10. Trust badges + payment methods */}
-      <TrustBadgesSection />
+      {sectionKeys.map((key) => {
+        const section = SECTION_COMPONENTS[key];
+        return section ? <div key={key}>{section}</div> : null;
+      })}
     </div>
   );
 }

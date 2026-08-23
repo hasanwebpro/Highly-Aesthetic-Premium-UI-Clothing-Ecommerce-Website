@@ -73,6 +73,17 @@ export default function AdminMusicPage() {
     onError: (err) => toast.error(err.response?.data?.message || 'Could not delete track'),
   });
 
+  const clearActiveMutation = useMutation({
+    mutationFn: () => musicApi.clearActiveTrack(),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['admin-music-tracks']);
+      toast.success('Music turned off');
+    },
+    onError: (err) => toast.error(err.response?.data?.message || 'Could not turn off music'),
+  });
+
+  const activeTrack = data?.find((t) => t.is_active);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (mode === 'upload' && !selectedFile) {
@@ -90,11 +101,31 @@ export default function AdminMusicPage() {
     <div className="space-y-5">
 
       {/* Header */}
-      <div>
-        <h1 className="text-3xl fire-text tracking-tight">Site Music</h1>
-        <p className="text-sm mt-0.5" style={{ color: HW.muted }}>
-          Manage the background music that plays on the storefront. Adding a new track makes it active immediately.
-        </p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl fire-text tracking-tight">Site Music</h1>
+          <p className="text-sm mt-0.5" style={{ color: HW.muted }}>
+            Manage the background music that plays on the storefront. Adding a new track makes it active immediately.
+          </p>
+        </div>
+
+        {activeTrack ? (
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: HW.muted }}>
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+              Playing: {activeTrack.title}
+            </span>
+            <button onClick={() => clearActiveMutation.mutate()} disabled={clearActiveMutation.isLoading}
+              className="px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors disabled:opacity-50"
+              style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.25)' }}>
+              {clearActiveMutation.isLoading ? 'Turning off…' : 'Turn Off Music'}
+            </button>
+          </div>
+        ) : (
+          !isLoading && data?.length > 0 && (
+            <span className="text-xs flex-shrink-0" style={{ color: HW.dimmed }}>Music is off — activate a track below to turn it back on</span>
+          )
+        )}
       </div>
 
       {/* Add track form */}

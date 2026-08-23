@@ -4,6 +4,7 @@ export const musicApi = {
   listTracks: () => apiClient.get('/music/tracks/'),
   deleteTrack: (id) => apiClient.delete(`/music/tracks/${id}/`),
   activateTrack: (id) => apiClient.post(`/music/tracks/${id}/activate/`),
+  clearActiveTrack: () => apiClient.post('/music/tracks/clear-active/'),
   uploadFile: (file, title) => {
     const fd = new FormData();
     fd.append('file', file);

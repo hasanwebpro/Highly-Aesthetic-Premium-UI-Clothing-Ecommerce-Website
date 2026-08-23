@@ -14,6 +14,7 @@ import { useMutation } from '@tanstack/react-query';
 import { supportApi } from '../../api/support.api';
 import { useAuth } from '../../context/AuthContext';
 import { useSEO } from '../../hooks/useSEO';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 import toast from 'react-hot-toast';
 import { IconMapPin, IconPhone, IconEnvelope, IconPending, IconCheckCircle, IconStar } from '../../components/ui/Icons';
 
@@ -25,15 +26,15 @@ const SHIMMER = {
   filter: 'drop-shadow(0 0 8px rgba(236,110,173,0.4))',
 };
 
-const CONTACT_INFO = [
-  { icon: <IconMapPin className="w-5 h-5 text-brand-500" />,  label: 'Visit us',  value: 'Gulberg III, Lahore, Pakistan' },
-  { icon: <IconPhone className="w-5 h-5 text-brand-500" />,   label: 'Call us',   value: '+92 42 111 VOGUE (86483)' },
-  { icon: <IconEnvelope className="w-5 h-5 text-brand-500" />, label: 'Email us', value: 'support@vogue.pk' },
-  { icon: <IconPending className="w-5 h-5 text-brand-500" />, label: 'Hours',     value: 'Mon–Sat, 9am – 9pm PKT' },
-];
-
 export default function ContactPage() {
   const { user } = useAuth();
+  const { business_address, support_phone, support_email, business_hours } = useSiteSettings();
+  const CONTACT_INFO = [
+    { icon: <IconMapPin className="w-5 h-5 text-brand-500" />,  label: 'Visit us',  value: business_address },
+    { icon: <IconPhone className="w-5 h-5 text-brand-500" />,   label: 'Call us',   value: support_phone },
+    { icon: <IconEnvelope className="w-5 h-5 text-brand-500" />, label: 'Email us', value: support_email },
+    { icon: <IconPending className="w-5 h-5 text-brand-500" />, label: 'Hours',     value: business_hours },
+  ];
   const [tab, setTab] = useState('contact');
   const [form, setForm] = useState({
     name: user ? `${user.first_name || ''} ${user.last_name || ''}`.trim() : '',

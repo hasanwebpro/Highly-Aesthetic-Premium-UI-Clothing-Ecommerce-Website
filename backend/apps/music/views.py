@@ -249,9 +249,25 @@ class TrackUploadView(APIView):
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
+class TrackClearActiveView(APIView):
+    """
+    POST /api/v1/music/tracks/clear-active/ [Admin]
+    Deactivates whichever track is currently active — turns the storefront's
+    background music off. This only clears the active flag; the file stays
+    in history and can be reactivated later. Mirrors
+    apps.site_settings.views.HeroMediaClearActiveView exactly.
+    """
+    permission_classes = [IsAdmin]
+
+    def post(self, request):
+        Track.objects.filter(is_active=True).update(is_active=False)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class ActiveTrackView(APIView):
     """GET /api/v1/music/active/ — PUBLIC, no auth. The one track currently
-    playing on the storefront, or 204 if no track has been added yet."""
+    playing on the storefront, or 204 if no track is active (never added
+    one, or the admin turned music off)."""
     permission_classes = [AllowAny]
 
     def get(self, request):

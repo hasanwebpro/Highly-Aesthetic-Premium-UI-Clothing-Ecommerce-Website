@@ -17,15 +17,19 @@
  */
 import { useState } from 'react';
 import { useRevealClass } from '../../hooks/useScrollReveal';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 
-const FAQS = [
+// Only the two FAQs whose copy actually cites a policy number are built
+// dynamically — everything else is static content unrelated to settings.
+function buildFaqs({ free_delivery_threshold, return_window_days }) {
+  return [
   {
     q: 'How long does delivery take?',
     a: 'Standard delivery takes 2–5 business days across Pakistan. Lahore, Karachi, and Islamabad typically receive orders in 2–3 days. Remote areas may take up to 5–7 days. You will receive a tracking number via SMS and email once your order ships.',
   },
   {
     q: 'Is there free delivery?',
-    a: 'Yes! All orders over PKR 2,000 qualify for free standard delivery anywhere in Pakistan. Orders below PKR 2,000 have a flat shipping fee of PKR 200. We also offer express delivery for PKR 350 with 1–2 day delivery to major cities.',
+    a: `Yes! All orders over PKR ${free_delivery_threshold.toLocaleString()} qualify for free standard delivery anywhere in Pakistan. Orders below PKR ${free_delivery_threshold.toLocaleString()} have a flat shipping fee of PKR 200. We also offer express delivery for PKR 350 with 1–2 day delivery to major cities.`,
   },
   {
     q: 'What payment methods do you accept?',
@@ -33,7 +37,7 @@ const FAQS = [
   },
   {
     q: 'What is your return and exchange policy?',
-    a: "We offer a hassle-free 30-day return and exchange policy. If you are not satisfied for any reason — wrong size, damaged item, or simply changed your mind — contact us and we will arrange a free pickup and full refund or exchange.",
+    a: `We offer a hassle-free ${return_window_days}-day return and exchange policy. If you are not satisfied for any reason — wrong size, damaged item, or simply changed your mind — contact us and we will arrange a free pickup and full refund or exchange.`,
   },
   {
     q: 'How do I know if the product will fit me?',
@@ -51,7 +55,8 @@ const FAQS = [
     q: 'Do you ship internationally?',
     a: 'Currently we ship within Pakistan only. International shipping is on our roadmap for 2025. Subscribe to our newsletter to be the first to know when international shipping launches.',
   },
-];
+  ];
+}
 
 function FAQItem({ faq, isOpen, onToggle }) {
   return (
@@ -84,6 +89,8 @@ function FAQItem({ faq, isOpen, onToggle }) {
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
   const { ref, className } = useRevealClass();
+  const { support_email, support_whatsapp_link, free_delivery_threshold, return_window_days } = useSiteSettings();
+  const FAQS = buildFaqs({ free_delivery_threshold, return_window_days });
 
   return (
     <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="faq">
@@ -99,7 +106,7 @@ export default function FAQSection() {
           </p>
           <div className="mt-6 space-y-3">
             <a
-              href="mailto:support@vogue.pk"
+              href={`mailto:${support_email}`}
               className="flex items-center gap-3 text-sm font-medium text-neutral-900 hover:text-brand-600 transition-colors"
             >
               <span className="w-9 h-9 rounded-xl bg-neutral-100 flex items-center justify-center flex-shrink-0">
@@ -107,10 +114,10 @@ export default function FAQSection() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </span>
-              support@vogue.pk
+              {support_email}
             </a>
             <a
-              href="https://wa.me/923001234567"
+              href={support_whatsapp_link}
               className="flex items-center gap-3 text-sm font-medium text-neutral-900 hover:text-brand-600 transition-colors"
               target="_blank"
               rel="noopener noreferrer"

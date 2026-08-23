@@ -62,8 +62,13 @@ export default {
         },
       },
       fontFamily: {
-        sans:    ['Montserrat', 'system-ui', 'sans-serif'],
-        display: ['Cormorant', 'Playfair Display', 'Georgia', 'serif'],
+        // var() 2nd arg is the fallback used whenever --font-body/--font-heading
+        // isn't set — those exact strings are the ORIGINAL hardcoded values,
+        // so an unset/failed font pairing renders byte-identical to before
+        // this feature existed. Only PublicLayout's font-pairing effect (or
+        // the admin preview) ever sets these custom properties.
+        sans:    ['var(--font-body, Montserrat, system-ui, sans-serif)'],
+        display: ['var(--font-heading, Cormorant, "Playfair Display", Georgia, serif)'],
         serif:   ['Cormorant', 'Georgia', 'serif'],
         mono:    ['JetBrains Mono', 'Fira Code', 'monospace'],
       },

@@ -6,6 +6,7 @@ that prevents accidentally using dev settings in production (e.g., DEBUG=True).
 import pymysql
 pymysql.install_as_MySQLdb()
 import os
+import tempfile
 from pathlib import Path
 from datetime import timedelta
 from decouple import config
@@ -45,6 +46,7 @@ LOCAL_APPS = [
     'apps.newsletter',
     'apps.support',
     'apps.music',
+    'apps.site_settings',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -120,14 +122,17 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ─────────────────────────────────────────────────────────────
 # Cache — file-based, zero extra dependencies
-# Stores snapshots in BASE_DIR/.cache/ so they survive server
-# restarts. Upgrade to Redis in production by changing BACKEND
-# and adding LOCATION — no other code changes needed.
+# Stored in the OS temp dir (NOT BASE_DIR) — BASE_DIR lives inside
+# OneDrive on this machine, and OneDrive's sync client transiently
+# locks files it's hashing/uploading, which raced with Django's
+# cache reads and threw PermissionError on throttle checks.
+# Upgrade to Redis in production by changing BACKEND and LOCATION
+# — no other code changes needed.
 # ─────────────────────────────────────────────────────────────
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-        'LOCATION': BASE_DIR / '.cache',
+        'LOCATION': Path(tempfile.gettempdir()) / 'vogue_django_cache',
         'TIMEOUT': 600,          # default TTL: 10 minutes
         'OPTIONS': {
             'MAX_ENTRIES': 1000,

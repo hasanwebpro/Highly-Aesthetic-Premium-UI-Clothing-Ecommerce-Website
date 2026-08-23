@@ -1,21 +1,26 @@
 import { Link } from 'react-router-dom';
 import PremiumButton from '../premium/PremiumButton';
+import { useHeroMedia } from '../../hooks/useHeroMedia';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 
 const HEADLINE = {
   kicker: 'New Summer Collection 2025',
   line1: 'Dress to',
   highlight: 'Express',
   line2: 'Yourself',
-  sub: 'Discover hand-curated luxury fashion. Free delivery on orders over PKR 2,000.',
   ctaPrimary:   { label: 'Shop All Collections', to: '/products' },
   ctaSecondary: { label: 'Sale Up to 60% Off',   to: '/category/sale' },
 };
 
-const TRUST_ITEMS = [
-  { label: '10,000+ Customers', iconPath: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-  { label: 'Free Delivery',     iconPath: 'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4' },
-  { label: '30-Day Returns',    iconPath: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15' },
-];
+// Built per-render from settings — only the copy that cites a policy
+// number (delivery threshold, return window) needs to be dynamic.
+function buildTrustItems({ return_window_days }) {
+  return [
+    { label: '10,000+ Customers', iconPath: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+    { label: 'Free Delivery',     iconPath: 'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4' },
+    { label: `${return_window_days}-Day Returns`, iconPath: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15' },
+  ];
+}
 
 const FLOATING_BADGES = [
   { title: '4.9 / 5',      sub: 'Rated by 8,400+ shoppers',    icon: '⭐' },
@@ -32,7 +37,24 @@ const SPARKLES = Array.from({ length: 55 }, (_, i) => ({
   dur:   `${1.6 + (i * 0.17) % 1.6}s`,
 }));
 
-export default function HeroSection() {
+const GRADIENT_TEXT_STYLE = {
+  background: 'linear-gradient(135deg, #ffffff 0%, #ffd6ec 40%, #ffffff 70%, #ffb3d9 100%)',
+  backgroundSize: '200% auto',
+  WebkitBackgroundClip: 'text',
+  WebkitTextFillColor: 'transparent',
+  backgroundClip: 'text',
+  animation: 'shimmer 4s linear infinite',
+  filter: 'drop-shadow(0 0 12px rgba(255,180,210,0.9)) drop-shadow(0 0 32px rgba(255,100,160,0.6))',
+};
+
+export default function HeroSection({ settingsOverride } = {}) {
+  const heroMedia = useHeroMedia();
+  // Real wiring for the admin's "Hero tagline" field — previously this field
+  // saved to the DB but nothing on the storefront actually read it. Empty/
+  // unset keeps the exact original two-line headline, unchanged.
+  const { hero_tagline, hero_character_image_url, hero_character_offset_x, free_delivery_threshold, return_window_days } = useSiteSettings(settingsOverride);
+  const TRUST_ITEMS = buildTrustItems({ return_window_days });
+
   return (
     <>
       <section
@@ -40,13 +62,38 @@ export default function HeroSection() {
         className="relative isolate overflow-hidden text-white"
         style={{ minHeight: 'min(88vh, 920px)' }}
       >
-        {/* ── Animated gradient background ─────────────────────── */}
-        <div
-          className="absolute inset-0 -z-10"
-          style={{
-            background: 'linear-gradient(to right, #EC6EAD 0%, #c45fa0 25%, #7b5ea7 55%, #3494E6 100%)',
-          }}
-        />
+        {/* ── Background: admin-uploaded media if set, else the default
+             gradient. Same position + same full-bleed cover sizing either
+             way, so swapping never changes the hero's size or layout. ── */}
+        {heroMedia ? (
+          heroMedia.media_type === 'video' ? (
+            <video
+              className="absolute inset-0 -z-10 w-full h-full object-cover"
+              src={heroMedia.file_url}
+              autoPlay muted loop playsInline
+            />
+          ) : (
+            <img
+              className="absolute inset-0 -z-10 w-full h-full object-cover"
+              src={heroMedia.file_url}
+              alt=""
+            />
+          )
+        ) : (
+          <div
+            className="absolute inset-0 -z-10"
+            style={{
+              background: 'linear-gradient(to right, #EC6EAD 0%, #c45fa0 25%, #7b5ea7 55%, #3494E6 100%)',
+            }}
+          />
+        )}
+
+        {/* Darkening scrim for custom media only — keeps the white headline
+            and CTAs readable the same way the default gradient's own
+            contrast already does, without touching any other effect. */}
+        {heroMedia && (
+          <div className="absolute inset-0 -z-10 pointer-events-none" style={{ background: 'rgba(10,6,20,0.4)' }} />
+        )}
 
         {/* ── Teal accent glow ─────────────────────────────────── */}
         <div className="absolute inset-0 -z-10 pointer-events-none"
@@ -80,26 +127,18 @@ export default function HeroSection() {
 
             {/* Headline */}
             <h1 className="font-display font-bold leading-[0.95] tracking-tight text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem]">
-              <span className="block animate-fade-in-up delay-100" style={{
-                background: 'linear-gradient(135deg, #ffffff 0%, #ffd6ec 40%, #ffffff 70%, #ffb3d9 100%)',
-                backgroundSize: '200% auto',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-                animation: 'shimmer 4s linear infinite', filter: 'drop-shadow(0 0 12px rgba(255,180,210,0.9)) drop-shadow(0 0 32px rgba(255,100,160,0.6))',
-              }}>{HEADLINE.line1}</span>
-              <span className="block animate-fade-in-up delay-200" style={{
-                background: 'linear-gradient(135deg, #ffffff 0%, #ffd6ec 40%, #ffffff 70%, #ffb3d9 100%)',
-                backgroundSize: '200% auto',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-                animation: 'shimmer 4s linear infinite', filter: 'drop-shadow(0 0 12px rgba(255,180,210,0.9)) drop-shadow(0 0 32px rgba(255,100,160,0.6))',
-              }}>{HEADLINE.highlight}{' '}{HEADLINE.line2}</span>
+              {hero_tagline ? (
+                <span className="block animate-fade-in-up delay-100" style={GRADIENT_TEXT_STYLE}>{hero_tagline}</span>
+              ) : (
+                <>
+                  <span className="block animate-fade-in-up delay-100" style={GRADIENT_TEXT_STYLE}>{HEADLINE.line1}</span>
+                  <span className="block animate-fade-in-up delay-200" style={GRADIENT_TEXT_STYLE}>{HEADLINE.highlight}{' '}{HEADLINE.line2}</span>
+                </>
+              )}
             </h1>
 
             <p className="mt-7 text-base md:text-lg max-w-xl leading-relaxed animate-fade-in-up delay-300" style={{ color: 'rgba(255,255,255,0.88)' }}>
-              {HEADLINE.sub}
+              Discover hand-curated luxury fashion. Free delivery on orders over PKR {free_delivery_threshold.toLocaleString()}.
             </p>
 
             {/* CTAs */}
@@ -137,7 +176,9 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Tommy Vercetti */}
+          {/* Hero character art — admin-replaceable (image or GIF), always
+              defaults to /tommy.png when unset. Same glow/position/entrance
+              effects regardless of which image is showing. */}
           <style>{`
             @keyframes tommyGlow {
               0%,100% { filter: drop-shadow(0 0 18px rgba(236,110,173,0.7)) drop-shadow(0 0 40px rgba(236,110,173,0.3)); }
@@ -147,12 +188,17 @@ export default function HeroSection() {
           <div className="hidden lg:block absolute bottom-0 animate-slide-right delay-300"
             style={{ right: '-240px', height: '95%' }}>
             <img
-              src="/tommy.png"
-              alt="Tommy Vercetti"
+              src={hero_character_image_url || '/tommy.png'}
+              alt=""
               draggable={false}
               className="h-full w-auto object-contain object-bottom select-none"
               style={{
                 animation: 'tommyGlow 3s ease-in-out infinite',
+                // A static shift on the image itself — NOT the wrapper div
+                // above, which already has an entrance-slide animation
+                // (animate-slide-right) that would fight a transform set
+                // there. 0 (the default) means exactly the original position.
+                transform: `translateX(${hero_character_offset_x || 0}px)`,
               }}
             />
           </div>

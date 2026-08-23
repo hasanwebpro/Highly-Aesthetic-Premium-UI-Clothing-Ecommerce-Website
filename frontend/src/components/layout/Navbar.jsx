@@ -18,6 +18,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useNotifications } from '../../context/NotificationContext';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 import CartDrawer from '../cart/CartDrawer';
 import { productsApi } from '../../api/products.api';
 import {
@@ -57,7 +58,8 @@ function timeAgo(dateStr) {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
-export default function Navbar() {
+export default function Navbar({ settingsOverride } = {}) {
+  const { store_name, logo_url } = useSiteSettings(settingsOverride);
   const { isAuthenticated, user, logout } = useAuth();
   const { itemCount } = useCart();
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
@@ -182,14 +184,18 @@ export default function Navbar() {
 
               {/* ── Logo ───────────────────────────────────────────── */}
               <Link to="/" className="flex-shrink-0 group">
-                <span
-                  className={`font-display text-2xl font-bold tracking-tight transition-colors ${
-                    isHomeAtTop ? 'text-white' : 'text-ink-900'
-                  }`}
-                >
-                  VOGUE
-                  <span className="text-luxe-500 group-hover:text-shimmer-luxe transition-colors">.</span>
-                </span>
+                {logo_url ? (
+                  <img src={logo_url} alt={store_name} className="h-9 w-auto object-contain" />
+                ) : (
+                  <span
+                    className={`font-display text-2xl font-bold tracking-tight transition-colors ${
+                      isHomeAtTop ? 'text-white' : 'text-ink-900'
+                    }`}
+                  >
+                    {store_name}
+                    <span className="text-luxe-500 group-hover:text-shimmer-luxe transition-colors">.</span>
+                  </span>
+                )}
               </Link>
 
               {/* ── Center: search with autocomplete ───────────────── */}
