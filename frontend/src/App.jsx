@@ -59,10 +59,16 @@ import AdminReviewsPage from './pages/admin/AdminReviewsPage';
 import AdminProductFormPage from './pages/admin/AdminProductFormPage';
 import AdminMusicPage from './pages/admin/AdminMusicPage';
 import AdminWebsiteCustomizationPage from './pages/admin/AdminWebsiteCustomizationPage';
+import AdminCustomerDetailPage from './pages/admin/AdminCustomerDetailPage';
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
+import AdminReturnsPage from './pages/admin/AdminReturnsPage';
+import AdminMessagesPage from './pages/admin/AdminMessagesPage';
+import PolicyPage from './pages/public/PolicyPage';
+import NotFoundPage from './pages/public/NotFoundPage';
 
 // Splash runs once ever per browser — never again after first view
 const SPLASH_MIN_MS = 2800;
-const SPLASH_KEY    = 'vogue_splash_seen';
+const SPLASH_KEY    = 'bukharis_splash_seen';
 
 export default function App() {
   const { isLoading } = useAuth();
@@ -105,6 +111,11 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy" element={<PolicyPage policy="privacy" />} />
+          <Route path="/terms" element={<PolicyPage policy="terms" />} />
+          <Route path="/shipping-returns" element={<PolicyPage policy="shipping" />} />
+          <Route path="/size-guide" element={<PolicyPage policy="sizes" />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         {/* ── Customer routes (requires login) ── */}
@@ -144,6 +155,10 @@ export default function App() {
             <Route path="dashboard" element={<AdminDashboardPage />} />
             <Route path="orders" element={<AdminOrdersPage />} />
             <Route path="users" element={<AdminUsersPage />} />
+            <Route path="users/:id" element={<AdminCustomerDetailPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="returns" element={<AdminReturnsPage />} />
+            <Route path="messages" element={<AdminMessagesPage />} />
             <Route path="products" element={<AdminProductsPage />} />
             <Route path="products/new" element={<AdminProductFormPage />} />
             <Route path="products/:id/edit" element={<AdminProductFormPage />} />
@@ -154,7 +169,6 @@ export default function App() {
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

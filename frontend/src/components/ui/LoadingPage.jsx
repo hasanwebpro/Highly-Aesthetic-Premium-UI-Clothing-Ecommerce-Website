@@ -1,3 +1,5 @@
+import BrandWordmark from '../brand/BrandWordmark';
+
 /**
  * LoadingPage — full-screen app splash shown while the auth session restores.
  *
@@ -85,18 +87,8 @@ export default function LoadingPage() {
 
         {/* Logo */}
         <div className="mb-8" style={{ animation: 'fadeInDown 0.6s ease-out 0.1s both' }}>
-          <span className="font-display text-6xl md:text-7xl font-bold text-white tracking-tight"
-            style={{ filter: 'drop-shadow(0 0 24px rgba(255,180,210,0.6))' }}>
-            VOGUE
-          </span>
-          <span className="font-display text-6xl md:text-7xl font-bold tracking-tight"
-            style={{
-              background: 'linear-gradient(135deg,#fff 0%,#ffd6ec 40%,#fff 70%,#ffb3d9 100%)',
-              backgroundSize: '200% auto',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-              animation: 'shimmer 3s linear infinite',
-              filter: 'drop-shadow(0 0 16px rgba(255,180,210,0.9))',
-            }}>.</span>
+          <BrandWordmark className="text-6xl md:text-7xl text-white"
+            style={{ filter: 'drop-shadow(0 0 24px rgba(255,180,210,0.6))', '--brand-mark': '#ffd6ec' }} />
         </div>
 
         {/* Tagline */}

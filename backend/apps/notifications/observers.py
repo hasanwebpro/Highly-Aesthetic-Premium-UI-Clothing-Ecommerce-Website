@@ -118,7 +118,7 @@ class EmailNotificationObserver(BaseObserver):
                 f"Order Number: {order_number}\n"
                 f"Total Amount: PKR {total_amount:,.2f}\n\n"
                 f"We'll notify you as it is confirmed, shipped and delivered.\n\n"
-                f"VOGUE Team"
+                f"Bukhari’s Team"
             )
         else:
             label = _STATUS_TITLE.get(status, status.title())
@@ -127,7 +127,7 @@ class EmailNotificationObserver(BaseObserver):
             body = (
                 f"Hi {user_name},\n\n"
                 f"Your order {order_number} {detail}\n\n"
-                f"VOGUE Team"
+                f"Bukhari’s Team"
             )
 
         try:

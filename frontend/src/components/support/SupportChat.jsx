@@ -10,7 +10,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
 
-const AGENT = { name: 'Maya', title: 'VOGUE Support' };
+const AGENT = { name: 'Maya', title: 'Bukhari’s Support' };
 
 const QUICK_REPLIES = [
   'Where is my order?',
@@ -40,7 +40,7 @@ const RULES = [
   { kw: ['thank', 'thanks', 'shukria'],
     reply: "You're most welcome! 💖 Is there anything else I can help you with?" },
   { kw: ['human', 'agent', 'person', 'real', 'call'],
-    reply: "Of course — our team is on +92 42 111 86483 (Mon–Sat, 9am–9pm), or email support@vogue.pk. You can also use our Contact page for a detailed request." },
+    reply: "Of course — our team is on +92 42 111 86483 (Mon–Sat, 9am–9pm), or email support@bukharis.pk. You can also use our Contact page for a detailed request." },
 ];
 
 function botReply(text) {

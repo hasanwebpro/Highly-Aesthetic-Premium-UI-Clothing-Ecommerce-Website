@@ -42,6 +42,7 @@ from .serializers import (
     OrderSerializer, OrderListSerializer,
     PlaceOrderSerializer, UpdateOrderStatusSerializer,
     OrderReturnSerializer, CreateReturnSerializer, ResolveReturnSerializer,
+    ORDER_ITEM_PREFETCH,
 )
 from .services import OrderService
 
@@ -61,7 +62,8 @@ class OrderListView(APIView):
             order_service.sync_user_orders(request.user)
             orders = Order.objects.filter(user=request.user).order_by('-created_at')
 
-        serializer = OrderListSerializer(orders, many=True)
+        orders = orders.select_related('user').prefetch_related(*ORDER_ITEM_PREFETCH)
+        serializer = OrderListSerializer(orders, many=True, context={'request': request})
         return Response(serializer.data)
 
 
@@ -86,7 +88,7 @@ class PlaceOrderView(APIView):
             return Response({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(
-            OrderSerializer(order).data,
+            OrderSerializer(order, context={'request': request}).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -109,7 +111,7 @@ class OrderDetailView(APIView):
         # rider and notifications all progress in lock-step on each refresh.
         order = order_service.sync_lifecycle(order)
 
-        return Response(OrderSerializer(order).data)
+        return Response(OrderSerializer(order, context={'request': request}).data)
 
 
 class UpdateOrderStatusView(APIView):
@@ -128,7 +130,7 @@ class UpdateOrderStatusView(APIView):
             rider_name=serializer.validated_data.get('rider_name', ''),
             tracking_note=serializer.validated_data.get('tracking_note', ''),
         )
-        return Response(OrderSerializer(order).data)
+        return Response(OrderSerializer(order, context={'request': request}).data)
 
 
 class CancelOrderView(APIView):
@@ -156,7 +158,7 @@ class CancelOrderView(APIView):
             order_id=pk, new_status='cancelled',
             changed_by=request.user, note=note,
         )
-        return Response(OrderSerializer(order).data)
+        return Response(OrderSerializer(order, context={'request': request}).data)
 
 
 class ReturnListCreateView(APIView):
@@ -172,9 +174,9 @@ class ReturnListCreateView(APIView):
 
     def get(self, request):
         if request.user.role in ('admin', 'seller'):
-            returns = OrderReturn.objects.select_related('order').all()
+            returns = OrderReturn.objects.select_related('order__user').all()
         else:
-            returns = OrderReturn.objects.select_related('order').filter(order__user=request.user)
+            returns = OrderReturn.objects.select_related('order__user').filter(order__user=request.user)
         return Response(OrderReturnSerializer(returns, many=True).data)
 
     def post(self, request, pk):

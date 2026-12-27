@@ -88,15 +88,15 @@ class SubscribeView(APIView):
 
     def _send_welcome_email(self, email: str, name: str) -> None:
         frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:3000')
-        subject = 'Your 15% Off Coupon — Welcome to VOGUE!'
+        subject = 'Your 15% Off Coupon — Welcome to Bukhari’s!'
         text_body = (
             f"Hi {name},\n\n"
-            f"Welcome to the VOGUE family!\n\n"
+            f"Welcome to the Bukhari’s family!\n\n"
             f"Your exclusive coupon: {self.WELCOME_COUPON}\n"
             f"15% off your order — no minimum spend.\n\n"
             f"Apply it at checkout: {frontend_url}/products\n\n"
             f"Stay stylish,\n"
-            f"The VOGUE Team\n\n"
+            f"The Bukhari’s Team\n\n"
             f"Unsubscribe: {frontend_url}/unsubscribe"
         )
         html_body = f"""
@@ -105,7 +105,7 @@ class SubscribeView(APIView):
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Welcome to VOGUE</title>
+  <title>Welcome to Bukhari’s</title>
 </head>
 <body style="margin:0;padding:0;background:#f5f0ff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f0ff;padding:40px 16px;">
@@ -116,7 +116,7 @@ class SubscribeView(APIView):
         <tr>
           <td style="background:linear-gradient(135deg,#EC6EAD 0%,#c45fa0 30%,#7b5ea7 60%,#3494E6 100%);padding:40px 32px;text-align:center;">
             <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,0.75);">Premium Fashion Pakistan</p>
-            <h1 style="margin:0;font-size:36px;font-weight:900;color:#ffffff;letter-spacing:-1px;">VOGUE</h1>
+            <h1 style="margin:0;font-size:36px;font-weight:900;color:#ffffff;letter-spacing:-1px;">Bukhari’s</h1>
             <p style="margin:16px 0 0;font-size:16px;color:rgba(255,255,255,0.9);">Welcome to the family, {name}!</p>
           </td>
         </tr>
@@ -185,7 +185,7 @@ class SubscribeView(APIView):
             </p>
             <p style="margin:0;font-size:12px;color:#d1d5db;">
               <a href="{frontend_url}/unsubscribe" style="color:#d1d5db;">Unsubscribe</a>
-              &nbsp;&middot;&nbsp; VOGUE Pakistan &nbsp;&middot;&nbsp; Free delivery over PKR 2,000
+              &nbsp;&middot;&nbsp; Bukhari’s Pakistan &nbsp;&middot;&nbsp; Free delivery over PKR 2,000
             </p>
           </td>
         </tr>

@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { newsletterApi } from '../../api/newsletter.api';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
 import toast from 'react-hot-toast';
+import BrandWordmark from '../brand/BrandWordmark';
 
 const LINKS = [
   {
@@ -47,11 +48,11 @@ const LINKS = [
   {
     title: 'Help & Info',
     links: [
-      { label: 'About VOGUE', to: '/about' },
+      { label: 'About Bukhari’s', to: '/about' },
       { label: 'Features', to: '/features' },
-      { label: 'Shipping Policy', to: '#' },
+      { label: 'Shipping Policy', to: '/shipping-returns' },
       { label: 'Returns & Exchanges', to: '/account/returns' },
-      { label: 'Size Guide', to: '#' },
+      { label: 'Size Guide', to: '/size-guide' },
       { label: 'Contact Us', to: '/contact' },
       { label: 'FAQ', to: '/#faq' },
     ],
@@ -118,7 +119,7 @@ export default function Footer({ settingsOverride } = {}) {
                 <img src={logo_url} alt={store_name} className="h-9 w-auto object-contain" />
               ) : (
                 <span className="font-display text-2xl font-bold text-white">
-                  {store_name}<span className="text-brand-500">.</span>
+                  <BrandWordmark name={store_name} />
                 </span>
               )}
             </Link>

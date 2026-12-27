@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authApi } from '../../api/auth.api';
 import toast from 'react-hot-toast';
+import BrandWordmark from '../../components/brand/BrandWordmark';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -58,7 +59,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="font-display text-2xl font-bold text-ink-900 inline-block mb-6">
-            VOGUE<span className="text-luxe-500">.</span>
+            <BrandWordmark />
           </Link>
           <h1 className="font-display text-4xl font-semibold text-ink-900">Set new password</h1>
           <p className="mt-2 text-neutral-500 text-sm">

@@ -1,4 +1,5 @@
 import { useSiteSettings } from '../../hooks/useSiteSettings';
+import BrandWordmark from '../brand/BrandWordmark';
 
 // Shown to non-admin visitors when maintenance_mode is on. Note: this is a
 // FRONTEND-only gate — it hides the storefront UI, it does not block direct
@@ -34,7 +35,7 @@ export default function MaintenancePage({ settingsOverride } = {}) {
           <img src={logo_url} alt={store_name} className="h-10 w-auto object-contain mx-auto mb-10" />
         ) : (
           <span className="font-display text-3xl font-bold tracking-tight">
-            {store_name}<span style={{ color: '#00d4d4' }}>.</span>
+            <BrandWordmark name={store_name} />
           </span>
         )}
 

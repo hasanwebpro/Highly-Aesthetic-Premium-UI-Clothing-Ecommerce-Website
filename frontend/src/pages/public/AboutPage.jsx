@@ -11,7 +11,7 @@
  *  - Mission/Values: align with customer values (Pakistani fashion pride)
  *  - Closing CTA drives back to products
  *
- * SEO: Targets brand queries like "VOGUE fashion Pakistan story",
+ * SEO: Targets brand queries like "Bukhari’s fashion Pakistan story",
  * "authentic Pakistani clothing store", and builds topical authority.
  */
 import { Link } from 'react-router-dom';
@@ -35,7 +35,7 @@ const VALUES = [
       </svg>
     ),
     title: 'Uncompromising Quality',
-    desc: "Every item on VOGUE passes a strict quality inspection. We'd rather list fewer products than fill our store with low-quality merchandise.",
+    desc: "Every item on Bukhari’s passes a strict quality inspection. We'd rather list fewer products than fill our store with low-quality merchandise.",
   },
   {
     icon: (
@@ -58,7 +58,7 @@ const VALUES = [
 ];
 
 const MILESTONES = [
-  { year: '2022', event: 'VOGUE founded in Karachi with 50 products' },
+  { year: '2022', event: 'Bukhari’s founded in Karachi with 50 products' },
   { year: '2023', event: 'Reached 1,000 happy customers. Expanded to Lahore & Islamabad.' },
   { year: '2024', event: 'Launched Easypaisa payments. 10,000+ customers.' },
   { year: '2025', event: 'New platform launch with Seller Portal and 15,000+ products.' },
@@ -86,7 +86,7 @@ function ValueCard({ value, delay }) {
 export default function AboutPage() {
   useSEO({
     title: 'About Us',
-    description: 'Learn about VOGUE — Pakistan\'s premium online clothing store. Our story, mission, values, and the team behind the brand.',
+    description: 'Learn about Bukhari’s — Pakistan\'s premium online clothing store. Our story, mission, values, and the team behind the brand.',
   });
 
   const heroReveal = useRevealClass();
@@ -108,7 +108,7 @@ export default function AboutPage() {
             Fashion That Feels Like Home
           </h1>
           <p className="mt-6 text-lg text-white/85 max-w-2xl mx-auto leading-relaxed animate-fade-in-up delay-200">
-            VOGUE was born from a simple idea: Pakistani shoppers deserve a premium online fashion experience that truly understands their style, budget, and culture.
+            Bukhari’s was born from a simple idea: Pakistani shoppers deserve a premium online fashion experience that truly understands their style, budget, and culture.
           </p>
         </div>
       </section>
@@ -122,7 +122,7 @@ export default function AboutPage() {
               Dressing Pakistan, One Outfit at a Time
             </h2>
             <p className="text-neutral-600 mt-4 leading-relaxed">
-              We started VOGUE because we were tired of settling. Tired of poor-quality clothing, unreliable delivery, and stores that didn't understand the Pakistani fashion sensibility.
+              We started Bukhari’s because we were tired of settling. Tired of poor-quality clothing, unreliable delivery, and stores that didn't understand the Pakistani fashion sensibility.
             </p>
             <p className="text-neutral-600 mt-3 leading-relaxed">
               Today, we're proud to serve over 10,000 customers across Pakistan — from Karachi to Gilgit — delivering premium fashion at prices that make sense.
@@ -201,7 +201,7 @@ export default function AboutPage() {
       <section className="py-16 bg-neutral-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div ref={teamReveal.ref} className={`${teamReveal.className} text-center mb-12`}>
-            <span className="text-xs font-bold text-brand-600 uppercase tracking-widest">The Humans Behind VOGUE</span>
+            <span className="text-xs font-bold text-brand-600 uppercase tracking-widest">The Humans Behind Bukhari’s</span>
             <h2 className="font-display text-4xl md:text-5xl font-bold mt-2" style={{ background:"linear-gradient(135deg,#c0005a 0%,#EC6EAD 35%,#7b5ea7 65%,#3494E6 100%)", backgroundSize:"200% auto", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text", animation:"shimmer 4s linear infinite", filter:"drop-shadow(0 0 8px rgba(236,110,173,0.4))" }}>Meet Our Team</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto">
@@ -226,10 +226,10 @@ export default function AboutPage() {
         </div>
         <div className="relative max-w-2xl mx-auto px-4">
           <h2 className="font-display text-3xl md:text-4xl font-bold" style={{ background: 'linear-gradient(135deg,#fff 0%,#ffd6ec 40%,#fff 70%,#ffb3d9 100%)', backgroundSize: '200% auto', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', animation: 'shimmer 4s linear infinite', filter: 'drop-shadow(0 0 12px rgba(255,180,210,0.9))' }}>
-            Ready to Experience VOGUE?
+            Ready to Experience Bukhari’s?
           </h2>
           <p className="text-white/85 mt-4">
-            Join 10,000+ customers who've made VOGUE their go-to fashion destination.
+            Join 10,000+ customers who've made Bukhari’s their go-to fashion destination.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
             <Link to="/products" className="bg-white text-brand-600 px-8 py-4 rounded-full font-bold text-sm hover:scale-105 transition-transform shadow-lg">

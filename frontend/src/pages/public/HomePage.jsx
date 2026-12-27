@@ -26,7 +26,7 @@
  *
  * SEO:
  *  - useSEO hook sets <title> and Open Graph tags
- *  - Homepage title: "VOGUE — Premium Fashion Pakistan"
+ *  - Homepage title: "Bukhari’s — Premium Fashion Pakistan"
  *  - Structured data for FAQs (JSON-LD injected via useSEO)
  */
 import { lazy, Suspense } from 'react';

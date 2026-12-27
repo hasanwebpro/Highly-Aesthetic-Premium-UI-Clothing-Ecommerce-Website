@@ -1,5 +1,5 @@
 @echo off
-title VOGUE - Django Backend
+title Bukharis - Django Backend
 color 0B
 cd /d "%~dp0..\backend"
 echo.

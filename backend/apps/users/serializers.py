@@ -142,8 +142,12 @@ class AddressSerializer(serializers.ModelSerializer):
 
 class AdminUserSerializer(serializers.ModelSerializer):
     """For admin views — includes role field."""
+    # Annotated by AdminUserListView; absent on plain instances (PATCH).
+    order_count = serializers.IntegerField(read_only=True)
+    total_spent = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
+
     class Meta:
         model = User
         fields = ['id', 'email', 'first_name', 'last_name', 'phone',
-                  'role', 'is_active', 'date_joined']
+                  'role', 'is_active', 'date_joined', 'order_count', 'total_spent']
         read_only_fields = ['id', 'date_joined']

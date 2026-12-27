@@ -5,6 +5,7 @@ import { authApi } from '../../api/auth.api';
 
 import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import toast from 'react-hot-toast';
+import BrandWordmark from '../../components/brand/BrandWordmark';
 
 const BRAND_PERKS = [
   { text: 'Exclusive member-only collections' },
@@ -67,7 +68,7 @@ export default function LoginPage() {
 
         <div className="relative z-10">
           <Link to="/" className="font-display text-3xl font-bold text-white tracking-tight">
-            VOGUE<span style={{ background:'linear-gradient(135deg,#fff 0%,#ffd6ec 50%,#fff 100%)', backgroundSize:'200% auto', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text', animation:'shimmer 4s linear infinite' }}>.</span>
+            <BrandWordmark />
           </Link>
         </div>
 
@@ -111,7 +112,7 @@ export default function LoginPage() {
       <div className="flex-1 flex flex-col items-center justify-center px-6 sm:px-12 py-12 bg-white">
 
         <Link to="/" className="lg:hidden font-display text-2xl font-bold text-ink-900 mb-8">
-          VOGUE<span className="text-luxe-500">.</span>
+          <BrandWordmark />
         </Link>
 
         <div className="w-full max-w-md">

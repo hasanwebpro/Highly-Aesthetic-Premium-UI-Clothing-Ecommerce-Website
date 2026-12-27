@@ -1,0 +1,144 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Shared admin components, in the panel's existing transparent "glass" style.
+   Scoped to .admin-shell. Existing classes (.fire-text, .input-dark, the
+   sidebar) are deliberately left alone.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.admin-shell {
+  --glass: rgba(255, 255, 255, 0.042);
+  --glass-border: rgba(255, 255, 255, 0.075);
+  --glass-hover: rgba(255, 255, 255, 0.06);
+  --ink: #ffffff;
+  --ink-muted: rgba(255, 255, 255, 0.82);
+  --ink-dim: rgba(255, 255, 255, 0.58);
+  --red: #dc2626;
+  --red-text: #fb7185;
+  --red-wash: rgba(220, 38, 38, 0.12);
+  --red-edge: rgba(220, 38, 38, 0.28);
+}
+
+.admin-shell .md-title-md { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.admin-shell .md-body { font-size: 14px; line-height: 20px; color: var(--ink); }
+.admin-shell .md-supporting { font-size: 12px; line-height: 16px; color: var(--ink-dim); }
+.admin-shell .md-overline { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
+
+.admin-shell .md-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 12px; color: var(--ink); }
+.admin-shell .md-card--interactive { cursor: pointer; transition: background 0.18s ease; }
+.admin-shell .md-card--interactive:hover { background: var(--glass-hover); }
+
+.admin-shell .md-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.18s ease;
+}
+.admin-shell .md-btn:not(:disabled):hover { opacity: 0.82; }
+.admin-shell .md-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.admin-shell .md-btn--sm { padding: 6px 12px; font-size: 12px; }
+.admin-shell .md-btn--filled { background: var(--red); color: #fff; }
+.admin-shell .md-btn--tonal { background: var(--red-wash); border-color: var(--red-edge); color: var(--red-text); }
+.admin-shell .md-btn--outlined { background: var(--glass); border-color: var(--glass-border); color: var(--ink); }
+.admin-shell .md-btn--text { color: var(--ink-muted); padding-inline: 12px; }
+.admin-shell .md-btn--danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.25); color: #ef4444; }
+
+.admin-shell :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--red-text);
+  outline-offset: 2px;
+}
+
+.admin-shell .md-chip {
+  --tone: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.admin-shell .md-chip--success { --tone: #10b981; }
+.admin-shell .md-chip--warning { --tone: #f59e0b; }
+.admin-shell .md-chip--info { --tone: #60a5fa; }
+.admin-shell .md-chip--error { --tone: #ef4444; }
+
+.admin-shell .md-filter {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-shell .md-filter[aria-pressed='true'] { background: var(--red-wash); border-color: var(--red); color: var(--red-text); }
+
+.admin-shell .md-field {
+  background: rgba(34, 37, 46, 0.65);
+  border: 1px solid #3d424e;
+  border-radius: 8px;
+  color: #f1f2f4;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.admin-shell .md-field:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18); }
+.admin-shell .md-field::placeholder { color: #7a7f8f; }
+.admin-shell select.md-field { cursor: pointer; }
+.admin-shell select.md-field option { background: #1c1f26; color: #f1f2f4; }
+
+.admin-shell .md-table-wrap { overflow-x: auto; }
+.admin-shell .md-table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--ink); }
+.admin-shell .md-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--glass-border);
+  white-space: nowrap;
+}
+.admin-shell .md-table td { padding: 12px 14px; border-top: 1px solid var(--glass-border); vertical-align: middle; }
+.admin-shell .md-table tbody tr { transition: background 0.18s ease; }
+.admin-shell .md-table tbody tr:hover { background: var(--glass-hover); }
+
+.admin-shell .md-link { color: var(--red-text); font-weight: 600; }
+.admin-shell .md-link:hover { text-decoration: underline; }
+
+.admin-shell .md-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+.admin-shell .md-dialog {
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: rgba(9, 8, 8, 0.97);
+  color: var(--ink);
+  animation: hw-modal-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.admin-shell .md-dialog--wide { max-width: 760px; }
+.admin-shell .md-dialog__body { overflow-y: auto; padding: 0 24px; }

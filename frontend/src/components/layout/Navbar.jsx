@@ -26,6 +26,7 @@ import {
   IconXCircle, IconCreditCard, IconExclamationTriangle, IconStar, IconBell,
   IconCube, IconBanknotes,
 } from '../ui/Icons';
+import BrandWordmark from '../brand/BrandWordmark';
 
 const NAV_LINKS = [
   { label: 'Women',       to: '/category/women' },
@@ -192,8 +193,7 @@ export default function Navbar({ settingsOverride } = {}) {
                       isHomeAtTop ? 'text-white' : 'text-ink-900'
                     }`}
                   >
-                    {store_name}
-                    <span className="text-luxe-500 group-hover:text-shimmer-luxe transition-colors">.</span>
+                    <BrandWordmark name={store_name} />
                   </span>
                 )}
               </Link>

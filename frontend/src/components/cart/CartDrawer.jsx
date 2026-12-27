@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency } from '../../utils/formatCurrency';
+import { useDelivery } from '../../hooks/useDelivery';
 
 function SpinnerDots() {
   return (
@@ -17,8 +18,7 @@ export default function CartDrawer({ isOpen, onClose }) {
   const { items, totals, itemCount, isLoading, updateItem, removeItem } = useCart();
   const subtotal = totals?.subtotal || 0;
   const discount = totals?.discount_amount || 0;
-  const freeShipping = subtotal - discount >= 2000;
-  const shipping = freeShipping ? 0 : 200;
+  const { fee: shipping, isFree: freeShipping, remaining, progress } = useDelivery(subtotal - discount);
 
   return (
     <>
@@ -79,15 +79,15 @@ export default function CartDrawer({ isOpen, onClose }) {
           <div className="px-6 py-3 flex-shrink-0" style={{ background: 'rgba(212,160,23,0.04)', borderBottom: '1px solid rgba(212,160,23,0.08)' }}>
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="text-neutral-500">
-                Add <span className="font-semibold text-luxe-600">{formatCurrency(2000 - (subtotal - discount))}</span> for free delivery
+                Add <span className="font-semibold text-luxe-600">{formatCurrency(remaining)}</span> for free delivery
               </span>
-              <span className="text-neutral-400">{Math.round(((subtotal - discount) / 2000) * 100)}%</span>
+              <span className="text-neutral-400">{progress}%</span>
             </div>
             <div className="h-1 bg-neutral-100 rounded-full overflow-hidden">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
-                  width: `${Math.min(100, ((subtotal - discount) / 2000) * 100)}%`,
+                  width: `${progress}%`,
                   background: 'linear-gradient(90deg, #d4a017, #f5d847)',
                 }}
               />

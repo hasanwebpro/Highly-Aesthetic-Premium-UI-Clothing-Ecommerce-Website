@@ -27,7 +27,7 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
             'font_pairing',
             'support_email', 'support_phone', 'support_whatsapp', 'support_whatsapp_link',
             'business_address', 'business_hours',
-            'free_delivery_threshold', 'return_window_days',
+            'free_delivery_threshold', 'delivery_fee', 'return_window_days',
             'social_instagram', 'social_facebook',
             'footer_privacy_url', 'footer_terms_url', 'footer_cookie_url',
             'maintenance_mode', 'maintenance_message',

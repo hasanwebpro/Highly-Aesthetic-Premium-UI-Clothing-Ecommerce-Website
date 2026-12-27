@@ -1,11 +1,11 @@
 @echo off
 setlocal enabledelayedexpansion
-title VOGUE Store - Setup ^& Start
+title Bukharis Store - Setup ^& Start
 color 0A
 
 echo.
 echo  =============================================================
-echo   VOGUE Store - Auto Setup ^& Launch
+echo   Bukharis Store - Auto Setup ^& Launch
 echo  =============================================================
 echo.
 

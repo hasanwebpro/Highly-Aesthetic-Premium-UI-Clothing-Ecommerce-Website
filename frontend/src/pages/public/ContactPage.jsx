@@ -46,7 +46,7 @@ export default function ContactPage() {
   const [hoverRating, setHoverRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
 
-  useSEO({ title: 'Contact & Feedback', description: 'Get in touch with VOGUE customer support or share your feedback.' });
+  useSEO({ title: 'Contact & Feedback', description: 'Get in touch with Bukhari’s customer support or share your feedback.' });
 
   const mutation = useMutation({
     mutationFn: () => supportApi.createTicket({

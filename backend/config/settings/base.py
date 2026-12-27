@@ -98,6 +98,12 @@ DATABASES = {
         },
     }
 }
+# Hosted databases are reached over the internet: DB_SSL=true verifies the
+# server certificate (DB_SSL_CA only if the provider uses a private CA).
+if config('DB_SSL', default=False, cast=bool):
+    DATABASES['default']['OPTIONS'].update(ssl_verify_cert=True, ssl_verify_identity=True)
+    if config('DB_SSL_CA', default=''):
+        DATABASES['default']['OPTIONS']['ssl_ca'] = config('DB_SSL_CA')
 
 AUTH_USER_MODEL = 'users.User'
 
@@ -132,7 +138,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-        'LOCATION': Path(tempfile.gettempdir()) / 'vogue_django_cache',
+        'LOCATION': Path(tempfile.gettempdir()) / 'bukharis_django_cache',
         'TIMEOUT': 600,          # default TTL: 10 minutes
         'OPTIONS': {
             'MAX_ENTRIES': 1000,

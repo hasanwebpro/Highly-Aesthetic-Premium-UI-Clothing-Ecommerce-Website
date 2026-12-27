@@ -37,6 +37,7 @@ from apps.inventory.models import Inventory
 from apps.users.models import Address
 from core.events import EventBus, Events
 from core.exceptions import InsufficientStockError
+from apps.site_settings.models import SiteSettings
 from .models import Order, OrderItem, OrderStatusHistory, OrderReturn
 
 # ── Order lifecycle simulation ────────────────────────────────────────────────
@@ -133,13 +134,14 @@ class OrderService:
         # the promised delivery date can never contradict the simulation — the
         # order is delivered exactly when the ETA says it will be.
         estimated_delivery = (timezone.now() + _LIFECYCLE_SCHEDULE[-1][1]).date()
+        shipping_cost = SiteSettings.get_solo().delivery_fee_for(totals['total'])
         order = Order.objects.create(
             user=user,
             order_number=Order.generate_order_number(),
             subtotal=totals['subtotal'],
             discount_amount=totals['discount_amount'],
-            shipping_cost=0,  # Free shipping for now — can add shipping calculator here
-            total_amount=totals['total'],
+            shipping_cost=shipping_cost,
+            total_amount=totals['total'] + shipping_cost,
             coupon_code=cart.coupon_code,
             shipping_address_id=shipping_address_id,
             payment_method=payment_method,

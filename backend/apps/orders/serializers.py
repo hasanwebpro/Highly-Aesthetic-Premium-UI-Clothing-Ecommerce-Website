@@ -35,10 +35,56 @@ from apps.users.serializers import AddressSerializer
 from .models import Order, OrderItem, OrderStatusHistory, OrderReturn
 
 
+def item_image_url(item, request=None):
+    """Best photo for a line item: the bought variant's, else the product's primary."""
+    images = list(item.variant.product.images.all())
+    if not images:
+        return None
+    best = next((i for i in images if i.variant_id == item.variant_id), None) \
+        or next((i for i in images if i.is_primary), images[0])
+    url = best.image.url
+    return request.build_absolute_uri(url) if request else url
+
+
+def item_variant_label(item):
+    """'Color: Red, Size: M' — empty for simple products."""
+    values = sorted(item.variant.attribute_values.all(), key=lambda v: v.attribute.name)
+    return ', '.join(f'{v.attribute.name}: {v.value}' for v in values)
+
+
+# Prefetch list every queryset serialising line items must use to avoid N+1.
+ORDER_ITEM_PREFETCH = (
+    'items__variant__product__images',
+    'items__variant__attribute_values__attribute',
+)
+
+
+def order_customer(order, request=None):
+    """Who placed the order. The email goes only to admins and the customer."""
+    data = {'id': order.user_id, 'name': order.user.get_full_name()}
+    viewer = getattr(request, 'user', None)
+    if viewer and (viewer.id == order.user_id or getattr(viewer, 'role', None) == 'admin'):
+        data['email'] = order.user.email
+    return data
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+    variant_label = serializers.SerializerMethodField()
+    product_slug = serializers.CharField(source='variant.product.slug', read_only=True)
+
     class Meta:
         model = OrderItem
-        fields = ['id', 'variant', 'product_name', 'sku', 'quantity', 'unit_price', 'total_price']
+        fields = [
+            'id', 'variant', 'product_name', 'product_slug', 'variant_label', 'image_url',
+            'sku', 'quantity', 'unit_price', 'total_price',
+        ]
+
+    def get_image_url(self, obj):
+        return item_image_url(obj, self.context.get('request'))
+
+    def get_variant_label(self, obj):
+        return item_variant_label(obj)
 
 
 class OrderStatusHistorySerializer(serializers.ModelSerializer):
@@ -61,11 +107,12 @@ class OrderReturnSerializer(serializers.ModelSerializer):
     reason_display = serializers.CharField(source='get_reason_display', read_only=True)
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     order_number = serializers.CharField(source='order.order_number', read_only=True)
+    customer_name = serializers.CharField(source='order.user.get_full_name', read_only=True)
 
     class Meta:
         model = OrderReturn
         fields = [
-            'id', 'order', 'order_number', 'kind', 'kind_display', 'reason', 'reason_display',
+            'id', 'order', 'order_number', 'customer_name', 'kind', 'kind_display', 'reason', 'reason_display',
             'status', 'status_display', 'customer_note', 'admin_note',
             'created_at', 'resolved_at',
         ]
@@ -90,11 +137,15 @@ class OrderSerializer(serializers.ModelSerializer):
     status_history = OrderStatusHistorySerializer(many=True, read_only=True)
     shipping_address = AddressSerializer(read_only=True)
     returns = OrderReturnSerializer(many=True, read_only=True)
+    customer = serializers.SerializerMethodField()
+
+    def get_customer(self, obj):
+        return order_customer(obj, self.context.get('request'))
 
     class Meta:
         model = Order
         fields = [
-            'id', 'order_number', 'status', 'payment_method', 'payment_status',
+            'id', 'customer', 'order_number', 'status', 'payment_method', 'payment_status',
             'subtotal', 'shipping_cost', 'discount_amount', 'total_amount',
             'coupon_code', 'shipping_address', 'notes',
             'estimated_delivery', 'rider_name', 'tracking_note',
@@ -105,16 +156,22 @@ class OrderSerializer(serializers.ModelSerializer):
 class OrderListSerializer(serializers.ModelSerializer):
     """Compact serializer for order list views."""
     item_count = serializers.SerializerMethodField()
+    items = OrderItemSerializer(many=True, read_only=True)
+    customer = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = [
             'id', 'order_number', 'status', 'payment_method', 'payment_status',
             'total_amount', 'item_count', 'created_at',
+            'customer', 'items', 'estimated_delivery', 'rider_name',
         ]
 
     def get_item_count(self, obj):
-        return obj.items.count()
+        return len(obj.items.all())
+
+    def get_customer(self, obj):
+        return order_customer(obj, self.context.get('request'))
 
 
 class PlaceOrderSerializer(serializers.Serializer):

@@ -42,7 +42,7 @@ from apps.inventory.models import Inventory
 User = get_user_model()
 
 # Status set we consider "active business" for revenue/orders aggregation
-ACTIVE_ORDER_STATUSES = ('confirmed', 'processing', 'shipped', 'delivered')
+ACTIVE_ORDER_STATUSES = Order.REVENUE_STATUSES
 
 
 # ─────────────────────────────────────────────────────────────────────────────

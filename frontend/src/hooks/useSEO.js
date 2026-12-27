@@ -5,7 +5,7 @@
  * here. Every page imports this hook once; the logic never repeats.
  *
  * SEO Strategy:
- *  - Title pattern: "Page Name | VOGUE — Premium Fashion Pakistan"
+ *  - Title pattern: "Page Name | Bukhari’s — Premium Fashion Pakistan"
  *  - Open Graph tags for social sharing (WhatsApp, Facebook previews)
  *  - Canonical URL to prevent duplicate content penalties
  *  - Description: 150-160 chars, keyword-rich, conversion-focused

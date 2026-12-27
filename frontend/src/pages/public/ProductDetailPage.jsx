@@ -8,6 +8,7 @@ import { useSEO } from '../../hooks/useSEO';
 import ProductReviews from '../../components/product/ProductReviews';
 import { Skeleton } from '../../components/ui/Skeleton';
 import toast from 'react-hot-toast';
+import RelatedProducts from '../../components/product/RelatedProducts';
 
 const SHIMMER = {
   background: 'linear-gradient(135deg,#c0005a 0%,#EC6EAD 35%,#7b5ea7 65%,#3494E6 100%)',
@@ -49,7 +50,7 @@ export default function ProductDetailPage() {
 
   useSEO({
     title: product?.name,
-    description: product?.description?.slice(0, 155) || `Buy ${product?.name} at VOGUE. PKR ${Number(product?.sale_price || product?.base_price).toLocaleString()}. Free delivery on orders over PKR 2,000.`,
+    description: product?.description?.slice(0, 155) || `Buy ${product?.name} at Bukhari’s. PKR ${Number(product?.sale_price || product?.base_price).toLocaleString()}. Free delivery on orders over PKR 2,000.`,
     image: product?.primary_image,
     type: 'product',
   });
@@ -342,6 +343,8 @@ export default function ProductDetailPage() {
       <div className="mt-16 border-t border-neutral-100 pt-12">
         <ProductReviews productId={product.id} averageRating={product.average_rating} reviewCount={product.review_count} />
       </div>
+
+      <RelatedProducts categorySlug={product.category?.slug} currentId={product.id} />
     </div>
   );
 }

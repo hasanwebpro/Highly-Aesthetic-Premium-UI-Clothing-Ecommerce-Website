@@ -35,8 +35,8 @@ ADMIN_EMAIL    = 'hassanbk2003@gmail.com'
 ADMIN_PASSWORD = 'Admin@123'
 
 SELLERS = [
-    {'email': 'zara@vogue.pk',   'first_name': 'Zara',   'last_name': 'Khan',   'password': 'Seller@123'},
-    {'email': 'hassan@vogue.pk', 'first_name': 'Hassan', 'last_name': 'Ali',    'password': 'Seller@123'},
+    {'email': 'zara@bukharis.pk',   'first_name': 'Zara',   'last_name': 'Khan',   'password': 'Seller@123'},
+    {'email': 'hassan@bukharis.pk', 'first_name': 'Hassan', 'last_name': 'Ali',    'password': 'Seller@123'},
 ]
 
 CUSTOMERS = [
@@ -482,7 +482,7 @@ PRODUCT_DATA = [
     {
         'name': 'Handcrafted Leather Tote Bag',
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 6500,
         'sale_price': None,
         'product_type': 'simple',
@@ -500,7 +500,7 @@ PRODUCT_DATA = [
     {
         'name': 'Embellished Khussa Shoes',
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 2800,
         'sale_price': 1960,
         'product_type': 'variable',
@@ -518,7 +518,7 @@ PRODUCT_DATA = [
     {
         'name': 'Gold Plated Jhumka Earrings',
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 1200,
         'sale_price': 840,
         'product_type': 'simple',
@@ -536,7 +536,7 @@ PRODUCT_DATA = [
     {
         'name': 'Embroidered Clutch Bag',
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 3200,
         'sale_price': None,
         'product_type': 'simple',
@@ -554,7 +554,7 @@ PRODUCT_DATA = [
     {
         'name': 'Pearl Drop Necklace Set',
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 2500,
         'sale_price': 1750,
         'product_type': 'simple',
@@ -572,7 +572,7 @@ PRODUCT_DATA = [
     {
         'name': "Women's Block Heel Sandals",
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 3500,
         'sale_price': 2450,
         'product_type': 'variable',
@@ -590,7 +590,7 @@ PRODUCT_DATA = [
     {
         'name': 'Designer Structured Handbag',
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 8500,
         'sale_price': None,
         'product_type': 'simple',
@@ -608,7 +608,7 @@ PRODUCT_DATA = [
     {
         'name': 'Men\'s Genuine Leather Belt',
         'category': 'Accessories',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 1800,
         'sale_price': None,
         'product_type': 'variable',
@@ -681,7 +681,7 @@ PRODUCT_DATA = [
     {
         'name': 'Sale: Accessories Mega Bundle',
         'category': 'Sale',
-        'brand': 'Vogue',
+        'brand': 'Bukhari’s',
         'base_price': 5000,
         'sale_price': 2000,
         'product_type': 'simple',
@@ -753,11 +753,11 @@ REVIEW_TEXTS = [
     ("Absolutely love it!", "The quality is outstanding. Packaging was beautiful and delivery was super fast. Will definitely order again!", 5),
     ("Perfect fit!", "Ordered an M and it fits like a dream. The fabric is premium quality, exactly as shown in the pictures.", 5),
     ("Great value for money", "Good quality product at this price point. The colour is exactly as shown. Happy with the purchase.", 4),
-    ("Excellent quality", "Have ordered from VOGUE before and always satisfied. This product exceeded my expectations.", 5),
+    ("Excellent quality", "Have ordered from Bukhari’s before and always satisfied. This product exceeded my expectations.", 5),
     ("Loved it!", "Beautiful design and comfortable to wear. Got many compliments. The embroidery is very detailed.", 5),
     ("Good but delivery was slow", "The product itself is great quality, but it took 5 days to arrive. Would order again though.", 4),
     ("Amazing product!", "Perfect for Eid. The colour is exactly what I wanted and the fit is perfect. Very happy!", 5),
-    ("Highly recommend", "This is my third order from VOGUE and I'm never disappointed. Consistent quality every time.", 5),
+    ("Highly recommend", "This is my third order from Bukhari’s and I'm never disappointed. Consistent quality every time.", 5),
     ("Decent quality", "Good product overall. The stitching could be a bit neater but looks great when worn.", 4),
     ("Superb experience", "From ordering to delivery, everything was smooth. The product is exactly as described. 10/10!", 5),
 ]
@@ -783,7 +783,7 @@ class Command(BaseCommand):
             self.flush_data()
 
         self.download_images = not options['no_images']
-        self.stdout.write(self.style.WARNING('\n  VOGUE Database Seeder'))
+        self.stdout.write(self.style.WARNING('\n  Bukhari’s Database Seeder'))
         self.stdout.write('  ' + '-' * 50)
 
         with transaction.atomic():
@@ -839,7 +839,7 @@ class Command(BaseCommand):
         admin, created = User.objects.get_or_create(
             email=ADMIN_EMAIL,
             defaults={
-                'first_name': 'Vogue',
+                'first_name': 'Bukhari',
                 'last_name': 'Admin',
                 'role': 'admin',
                 'is_staff': True,
@@ -1053,7 +1053,7 @@ class Command(BaseCommand):
         """Download an image from URL and save it to ProductImage."""
         from apps.products.models import ProductImage
 
-        headers = {'User-Agent': 'VOGUE-Seeder/1.0'}
+        headers = {'User-Agent': 'Bukharis-Seeder/1.0'}
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=10) as response:
             image_data = response.read()

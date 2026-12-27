@@ -2,78 +2,26 @@ import { useState, useEffect, useRef, useCallback, createContext, useContext } f
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../api/auth.api';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
+import BrandWordmark from '../brand/BrandWordmark';
+import '../../styles/admin-components.css';
 
-// ── Themes (5 only) ───────────────────────────────────────────────────────────
-const THEMES = {
-  bloody: {
-    label: 'Bloody Red', swatch: '#dc2626',
-    sidebarBg: 'rgba(8,3,3,0.16)', sidebarBorder: 'rgba(180,30,30,0.28)',
-    footerBorder: 'rgba(180,30,30,0.16)', headerBg: 'rgba(6,3,3,0.20)', headerBorder: 'rgba(180,30,30,0.18)',
-    nightBg: 'rgba(185,28,28,0.09)', nightBorder: 'rgba(185,28,28,0.20)', nightText: '#e88a8a', nightClock: '#c87070',
-    activeBg: 'rgba(185,28,28,0.16)', activeBorder: '#dc2626', activeText: '#fb7185',
-    card: 'rgba(255,255,255,0.042)', cardBorder: 'rgba(255,255,255,0.075)',
-    muted: 'rgba(255,255,255,0.82)', dimmed: 'rgba(255,255,255,0.58)', text: '#ffffff', hover: 'rgba(255,255,255,0.06)',
-    accent: '#fb7185', accentBg: 'rgba(220,38,38,0.12)', accentBorder: 'rgba(220,38,38,0.28)',
-    modalBg: 'rgba(9,8,8,0.97)', ground: 'rgba(160,15,15,0.13)',
-    fireC1: '#7f1d1d', fireC2: '#dc2626', fireC3: '#fbbf24',
-    fireGlow1: 'rgba(220,38,38,0.50)', fireGlow2: 'rgba(249,115,22,0.25)',
-  },
-  pink: {
-    label: 'Pink', swatch: '#ec4899',
-    sidebarBg: 'rgba(8,3,7,0.16)', sidebarBorder: 'rgba(180,30,100,0.28)',
-    footerBorder: 'rgba(180,30,100,0.16)', headerBg: 'rgba(6,2,5,0.20)', headerBorder: 'rgba(180,30,100,0.18)',
-    nightBg: 'rgba(180,30,120,0.09)', nightBorder: 'rgba(180,30,120,0.20)', nightText: '#e88ab0', nightClock: '#c87090',
-    activeBg: 'rgba(180,30,100,0.16)', activeBorder: '#ec4899', activeText: '#f9a8d4',
-    card: 'rgba(255,255,255,0.042)', cardBorder: 'rgba(255,255,255,0.075)',
-    muted: 'rgba(255,255,255,0.82)', dimmed: 'rgba(255,255,255,0.58)', text: '#ffffff', hover: 'rgba(255,255,255,0.06)',
-    accent: '#f9a8d4', accentBg: 'rgba(236,72,153,0.12)', accentBorder: 'rgba(236,72,153,0.28)',
-    modalBg: 'rgba(9,5,8,0.97)', ground: 'rgba(160,15,80,0.13)',
-    fireC1: '#831843', fireC2: '#ec4899', fireC3: '#fbcfe8',
-    fireGlow1: 'rgba(236,72,153,0.50)', fireGlow2: 'rgba(249,168,212,0.25)',
-  },
-  rain: {
-    label: 'Rain', swatch: '#94a3b8',
-    sidebarBg: 'rgba(5,7,10,0.16)', sidebarBorder: 'rgba(80,100,130,0.28)',
-    footerBorder: 'rgba(80,100,130,0.16)', headerBg: 'rgba(4,5,8,0.20)', headerBorder: 'rgba(80,100,130,0.18)',
-    nightBg: 'rgba(80,100,140,0.09)', nightBorder: 'rgba(80,100,140,0.20)', nightText: '#a0c0d8', nightClock: '#7aa0b8',
-    activeBg: 'rgba(80,100,140,0.16)', activeBorder: '#94a3b8', activeText: '#cbd5e1',
-    card: 'rgba(255,255,255,0.042)', cardBorder: 'rgba(255,255,255,0.075)',
-    muted: 'rgba(255,255,255,0.82)', dimmed: 'rgba(255,255,255,0.58)', text: '#ffffff', hover: 'rgba(255,255,255,0.06)',
-    accent: '#cbd5e1', accentBg: 'rgba(148,163,184,0.12)', accentBorder: 'rgba(148,163,184,0.28)',
-    modalBg: 'rgba(6,7,10,0.97)', ground: 'rgba(60,80,120,0.10)',
-    fireC1: '#1e293b', fireC2: '#64748b', fireC3: '#e2e8f0',
-    fireGlow1: 'rgba(100,116,139,0.50)', fireGlow2: 'rgba(203,213,225,0.25)',
-  },
-  heavyrain: {
-    label: 'Heavy Rain', swatch: '#3b82f6',
-    sidebarBg: 'rgba(4,5,14,0.16)', sidebarBorder: 'rgba(30,60,180,0.28)',
-    footerBorder: 'rgba(30,60,180,0.16)', headerBg: 'rgba(3,4,12,0.20)', headerBorder: 'rgba(30,60,180,0.18)',
-    nightBg: 'rgba(30,60,180,0.09)', nightBorder: 'rgba(30,60,180,0.20)', nightText: '#8aaae0', nightClock: '#6a88c0',
-    activeBg: 'rgba(30,60,180,0.16)', activeBorder: '#3b82f6', activeText: '#93c5fd',
-    card: 'rgba(255,255,255,0.042)', cardBorder: 'rgba(255,255,255,0.075)',
-    muted: 'rgba(255,255,255,0.82)', dimmed: 'rgba(255,255,255,0.58)', text: '#ffffff', hover: 'rgba(255,255,255,0.06)',
-    accent: '#93c5fd', accentBg: 'rgba(59,130,246,0.12)', accentBorder: 'rgba(59,130,246,0.28)',
-    modalBg: 'rgba(4,5,14,0.97)', ground: 'rgba(20,40,130,0.12)',
-    fireC1: '#1e3a8a', fireC2: '#2563eb', fireC3: '#bfdbfe',
-    fireGlow1: 'rgba(59,130,246,0.55)', fireGlow2: 'rgba(147,197,253,0.28)',
-  },
-  void: {
-    label: 'Deep Void', swatch: '#7c3aed',
-    sidebarBg: 'rgba(5,4,10,0.16)', sidebarBorder: 'rgba(100,40,200,0.25)',
-    footerBorder: 'rgba(100,40,200,0.15)', headerBg: 'rgba(4,3,8,0.20)', headerBorder: 'rgba(100,40,200,0.16)',
-    nightBg: 'rgba(100,40,200,0.08)', nightBorder: 'rgba(100,40,200,0.18)', nightText: '#b0a0e0', nightClock: '#9080c0',
-    activeBg: 'rgba(100,40,200,0.14)', activeBorder: '#8b5cf6', activeText: '#c4b5fd',
-    card: 'rgba(255,255,255,0.042)', cardBorder: 'rgba(255,255,255,0.075)',
-    muted: 'rgba(255,255,255,0.82)', dimmed: 'rgba(255,255,255,0.58)', text: '#ffffff', hover: 'rgba(255,255,255,0.06)',
-    accent: '#c4b5fd', accentBg: 'rgba(139,92,246,0.12)', accentBorder: 'rgba(139,92,246,0.28)',
-    modalBg: 'rgba(5,4,10,0.97)', ground: 'rgba(80,30,160,0.10)',
-    fireC1: '#2e1065', fireC2: '#7c3aed', fireC3: '#ede9fe',
-    fireGlow1: 'rgba(139,92,246,0.50)', fireGlow2: 'rgba(196,181,253,0.25)',
-  },
+// ── Theme ─────────────────────────────────────────────────────────────────────
+const THEME = {
+  sidebarBg: 'rgba(8,3,3,0.16)', sidebarBorder: 'rgba(180,30,30,0.28)',
+  footerBorder: 'rgba(180,30,30,0.16)', headerBg: 'rgba(6,3,3,0.20)', headerBorder: 'rgba(180,30,30,0.18)',
+  nightBg: 'rgba(185,28,28,0.09)', nightBorder: 'rgba(185,28,28,0.20)', nightText: '#e88a8a', nightClock: '#c87070',
+  activeBg: 'rgba(185,28,28,0.16)', activeBorder: '#dc2626', activeText: '#fb7185',
+  card: 'rgba(255,255,255,0.042)', cardBorder: 'rgba(255,255,255,0.075)',
+  muted: 'rgba(255,255,255,0.82)', dimmed: 'rgba(255,255,255,0.58)', text: '#ffffff', hover: 'rgba(255,255,255,0.06)',
+  accent: '#fb7185', accentBg: 'rgba(220,38,38,0.12)', accentBorder: 'rgba(220,38,38,0.28)',
+  modalBg: 'rgba(9,8,8,0.97)', ground: 'rgba(160,15,15,0.13)',
+  fireC1: '#7f1d1d', fireC2: '#dc2626', fireC3: '#fbbf24',
+  fireGlow1: 'rgba(220,38,38,0.50)', fireGlow2: 'rgba(249,115,22,0.25)',
 };
 
 // ── Context ───────────────────────────────────────────────────────────────────
-const AdminThemeContext = createContext(THEMES.bloody);
+const AdminThemeContext = createContext(THEME);
 export function useAdminTheme() { return useContext(AdminThemeContext); }
 
 // ── Navigation ────────────────────────────────────────────────────────────────
@@ -84,8 +32,16 @@ const NAV = [
     icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg> },
   { to: '/admin/products', label: 'Products',
     icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg> },
-  { to: '/admin/users',    label: 'Users',
+  { to: '/admin/users',    label: 'Customers',
     icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg> },
+  { to: '/admin/categories', label: 'Categories',
+    icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h3l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" /></svg> },
+  { to: '/seller/inventory', label: 'Inventory',
+    icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg> },
+  { to: '/admin/returns', label: 'Returns',
+    icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a5 5 0 015 5v3M3 10l5-5m-5 5l5 5" /></svg> },
+  { to: '/admin/messages', label: 'Messages',
+    icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zm-1 1l9 6 9-6" /></svg> },
   { to: '/admin/reviews',  label: 'Reviews',
     icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg> },
   { to: '/admin/coupons',  label: 'Coupons',
@@ -110,6 +66,7 @@ const SMOKE = Array.from({ length: 7 }, (_, i) => ({
 // ── Layout ────────────────────────────────────────────────────────────────────
 export default function AdminLayout() {
   const { user, logout } = useAuth();
+  const { store_name } = useSiteSettings();
   const navigate  = useNavigate();
   const location  = useLocation();
   const audioRef  = useRef(null);
@@ -120,17 +77,13 @@ export default function AdminLayout() {
   const [clockFull,    setClockFull]    = useState('');
   const [clockMin,     setClockMin]     = useState('');
   const [sessionLabel, setSessionLabel] = useState('Daylight session');
-  const [fadeState,    setFadeState]    = useState('idle');
   const [bgPickerOpen, setBgPickerOpen] = useState(false);
   const [bgUrl,        setBgUrl]        = useState(null);
   const [bgInputVal,   setBgInputVal]   = useState('');
   const [bgSaving,     setBgSaving]     = useState(false);
   const [bgPreview,    setBgPreview]    = useState(null);
 
-  // Persisted state
-  const [themeKey, setThemeKey] = useState(() => localStorage.getItem('adm-theme') || 'bloody');
-
-  const theme     = THEMES[themeKey] || THEMES.bloody;
+  const theme     = THEME;
   const pageTitle = NAV.find(n => location.pathname.startsWith(n.to))?.label || 'Admin';
 
   // Load background from DB
@@ -177,13 +130,6 @@ export default function AdminLayout() {
     if (!audio) return;
     if (musicOn) { audio.pause(); setMusicOn(false); }
     else { audio.play().then(() => setMusicOn(true)).catch(() => {}); }
-  };
-
-  const switchTheme = (key) => {
-    if (key === themeKey || fadeState !== 'idle') return;
-    localStorage.setItem('adm-theme', key);
-    setFadeState('in');
-    setTimeout(() => { setThemeKey(key); setFadeState('out'); setTimeout(() => setFadeState('idle'), 300); }, 200);
   };
 
   // Background actions
@@ -250,17 +196,9 @@ export default function AdminLayout() {
           @keyframes hw-windmill  { from{transform:rotate(0deg)}to{transform:rotate(360deg)} }
           @keyframes hw-candle    { 0%,100%{box-shadow:0 0 6px 2px rgba(185,28,28,.4)}50%{box-shadow:0 0 16px 6px rgba(185,28,28,.62)} }
           @keyframes hw-smoke     { 0%{transform:translate(0,0) scale(.8);opacity:0}18%{opacity:.20}65%{opacity:.12}100%{transform:translate(var(--sdrift),-180px) scale(1.6);opacity:0} }
-          @keyframes hw-fade-in   { from{opacity:0}to{opacity:1} }
-          @keyframes hw-fade-out  { from{opacity:1}to{opacity:0} }
           @keyframes hw-panel-in  { from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1} }
           @keyframes hw-spin      { from{transform:rotate(0deg)}to{transform:rotate(360deg)} }
         `}</style>
-
-        {/* Theme fade */}
-        {fadeState !== 'idle' && (
-          <div style={{ position:'fixed', inset:0, zIndex:9998, background:'#020202', pointerEvents:'none',
-            animation: fadeState==='in' ? 'hw-fade-in .2s ease forwards' : 'hw-fade-out .3s ease forwards' }} />
-        )}
 
         {/* ══ FIXED BACKGROUND ══ */}
         <div style={{ position:'fixed', inset:0, zIndex:0, overflow:'hidden',
@@ -492,10 +430,10 @@ export default function AdminLayout() {
                 background:'linear-gradient(135deg,#b91c1c,#7c1d6f)',
                 display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
                 animation:'hw-candle 4s ease-in-out infinite' }}>
-                <span style={{ fontWeight:700, fontSize:14, color:'#fff' }}>V</span>
+                <span className="brand-wordmark" style={{ fontSize:16, color:'#fff' }}>B</span>
               </div>
               <div>
-                <p className="fire-text" style={{ fontWeight:800, fontSize:16, lineHeight:1, letterSpacing:'.08em' }}>VOGUE</p>
+                <p style={{ fontSize:21, lineHeight:1 }}><BrandWordmark name={store_name} className="fire-text" /></p>
                 <p style={{ color:'rgba(255,255,255,0.58)', fontSize:9, marginTop:3, textTransform:'uppercase', letterSpacing:'.18em' }}>Admin Panel</p>
               </div>
             </div>
@@ -522,22 +460,6 @@ export default function AdminLayout() {
 
           {/* Footer controls */}
           <div style={{ flexShrink:0, padding:'8px 12px 14px', borderTop:`1px solid ${theme.footerBorder}`, display:'flex', flexDirection:'column', gap:4 }}>
-
-            {/* Theme */}
-            <div style={{ padding:'8px 0 6px' }}>
-              <p style={{ fontSize:9, color:theme.dimmed, textTransform:'uppercase', letterSpacing:'.14em', marginBottom:7 }}>Theme</p>
-              <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-                {Object.entries(THEMES).map(([key, t]) => (
-                  <button key={key} title={t.label} onClick={() => switchTheme(key)}
-                    style={{ width:18, height:18, borderRadius:'50%', background:t.swatch,
-                      border: themeKey===key ? '2px solid rgba(255,255,255,.9)' : '2px solid transparent',
-                      cursor:'pointer', outline:'none',
-                      boxShadow: themeKey===key ? `0 0 10px ${t.swatch}cc,0 0 20px ${t.swatch}55` : 'none',
-                      transition:'all .22s ease',
-                      transform: themeKey===key ? 'scale(1.28)' : 'scale(1)' }} />
-                ))}
-              </div>
-            </div>
 
             {/* Background */}
             <button onClick={() => setBgPickerOpen(true)}
@@ -620,8 +542,8 @@ export default function AdminLayout() {
             backdropFilter:'blur(42px) saturate(180%)', WebkitBackdropFilter:'blur(42px) saturate(180%)',
             borderBottom:`1px solid ${theme.headerBorder}` }}>
             <div style={{ display:'flex', alignItems:'center', gap:12 }}>
-              <button onClick={() => setMobileOpen(v => !v)} className="lg:hidden"
-                style={{ width:32, height:32, display:'flex', alignItems:'center', justifyContent:'center',
+              <button onClick={() => setMobileOpen(v => !v)} className="flex lg:hidden" aria-label="Toggle navigation"
+                style={{ width:32, height:32, alignItems:'center', justifyContent:'center',
                   borderRadius:8, cursor:'pointer', color:'rgba(255,255,255,0.78)', background:'transparent', border:'none', transition:'all .18s ease' }}>
                 <svg style={{width:20,height:20}} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d={mobileOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />

@@ -288,7 +288,7 @@ function BrandIdentityTab({ HW }) {
 
           <div>
             <label className="label-dark">Store name</label>
-            <input type="text" className="input-dark" placeholder="VOGUE"
+            <input type="text" className="input-dark" placeholder="Bukhari’s"
               value={form.store_name} onChange={(e) => setForm({ ...form, store_name: e.target.value })} />
           </div>
 
@@ -1052,7 +1052,7 @@ function BusinessPoliciesTab({ HW }) {
   const [form, setForm] = useState({
     support_email: '', support_phone: '', support_whatsapp: '',
     business_address: '', business_hours: '',
-    free_delivery_threshold: 2000, return_window_days: 30,
+    free_delivery_threshold: 2000, delivery_fee: 200, return_window_days: 30,
   });
   const [hydrated, setHydrated] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -1071,6 +1071,7 @@ function BusinessPoliciesTab({ HW }) {
         business_address: data.business_address || '',
         business_hours: data.business_hours || '',
         free_delivery_threshold: data.free_delivery_threshold ?? 2000,
+        delivery_fee: data.delivery_fee ?? 200,
         return_window_days: data.return_window_days ?? 30,
       });
       setHydrated(true);
@@ -1086,6 +1087,7 @@ function BusinessPoliciesTab({ HW }) {
       form.business_address !== (data.business_address || '') ||
       form.business_hours !== (data.business_hours || '') ||
       Number(form.free_delivery_threshold) !== (data.free_delivery_threshold ?? 2000) ||
+      Number(form.delivery_fee) !== (data.delivery_fee ?? 200) ||
       Number(form.return_window_days) !== (data.return_window_days ?? 30)
     );
   }, [form, data]);
@@ -1126,12 +1128,12 @@ function BusinessPoliciesTab({ HW }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
             <label className="label-dark">Support email</label>
-            <input type="email" className="input-dark" placeholder="support@vogue.pk"
+            <input type="email" className="input-dark" placeholder="support@bukharis.pk"
               value={form.support_email} onChange={(e) => setForm({ ...form, support_email: e.target.value })} />
           </div>
           <div>
             <label className="label-dark">Support phone</label>
-            <input type="text" className="input-dark" placeholder="+92 42 111 VOGUE (86483)"
+            <input type="text" className="input-dark" placeholder="+92 42 111 86483"
               value={form.support_phone} onChange={(e) => setForm({ ...form, support_phone: e.target.value })} />
           </div>
           <div>
@@ -1162,7 +1164,7 @@ function BusinessPoliciesTab({ HW }) {
           </div>
           <div>
             <h2 className="font-semibold text-sm" style={{ color: HW.text }}>Delivery & Returns</h2>
-            <p className="text-[11px]" style={{ color: HW.dimmed }}>Updates the policy copy on the FAQ, footer & hero. Checkout's actual shipping fee is calculated separately and isn't changed by this yet.</p>
+            <p className="text-[11px]" style={{ color: HW.dimmed }}>Used by the cart, checkout and the order total, and shown on the policy pages.</p>
           </div>
         </div>
 
@@ -1171,6 +1173,11 @@ function BusinessPoliciesTab({ HW }) {
             <label className="label-dark">Free delivery threshold (PKR)</label>
             <input type="number" min="0" className="input-dark" placeholder="2000"
               value={form.free_delivery_threshold} onChange={(e) => setForm({ ...form, free_delivery_threshold: e.target.value })} />
+          </div>
+          <div>
+            <label className="label-dark">Delivery fee (PKR)</label>
+            <input type="number" min="0" className="input-dark" placeholder="200"
+              value={form.delivery_fee} onChange={(e) => setForm({ ...form, delivery_fee: e.target.value })} />
           </div>
           <div>
             <label className="label-dark">Return window (days)</label>

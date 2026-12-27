@@ -55,12 +55,14 @@ from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 from django.conf import settings
+from django.core.files.storage import default_storage
 from core.permissions import IsAdmin, IsOwnerOrAdmin
 from .serializers import (
     RegisterSerializer, LoginSerializer, UserProfileSerializer,
     UpdateProfileSerializer, ChangePasswordSerializer, AddressSerializer,
     AdminUserSerializer,
 )
+from .admin_serializers import AdminCustomerDetailSerializer
 from .services import AuthService
 from .repositories import UserRepository, AddressRepository
 
@@ -309,15 +311,23 @@ class AdminUserListView(generics.ListAPIView):
     """GET /api/v1/auth/users/  [Admin only]"""
     serializer_class = AdminUserSerializer
     permission_classes = [IsAdmin]
+    filterset_fields = ['role', 'is_active']
+    search_fields = ['email', 'first_name', 'last_name', 'phone']
+    ordering_fields = ['date_joined', 'order_count', 'total_spent']
 
     def get_queryset(self):
-        return user_repo.get_all()
+        return user_repo.get_all_with_order_stats()
 
 
 class AdminUserDetailView(generics.RetrieveUpdateAPIView):
-    """GET/PATCH /api/v1/auth/users/{id}/  [Admin only]"""
-    serializer_class = AdminUserSerializer
+    """
+    GET   /api/v1/auth/users/{id}/  [Admin only] — profile, addresses, orders, purchases
+    PATCH /api/v1/auth/users/{id}/  [Admin only] — role / active state / contact fields
+    """
     permission_classes = [IsAdmin]
+
+    def get_serializer_class(self):
+        return AdminCustomerDetailSerializer if self.request.method == 'GET' else AdminUserSerializer
 
     def get_queryset(self):
         return user_repo.get_all()
@@ -355,7 +365,6 @@ class AdminBgUploadView(APIView):
 
     def post(self, request):
         import os
-        from pathlib import Path
 
         image = request.FILES.get('image')
         if not image:
@@ -372,16 +381,12 @@ class AdminBgUploadView(APIView):
             return Response({'error': f'File must be under {limit_label}.'}, status=status.HTTP_400_BAD_REQUEST)
 
         ext = os.path.splitext(image.name)[1].lower() or '.jpg'
-        filename = f"admin_bg_{request.user.id}{ext}"
-        dest_dir = Path(settings.MEDIA_ROOT) / 'admin_backgrounds'
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        dest_path = dest_dir / filename
+        name = f'admin_backgrounds/admin_bg_{request.user.id}{ext}'
+        # Replace the previous upload: storage would otherwise pick a new name.
+        default_storage.delete(name)
+        name = default_storage.save(name, image)
 
-        with open(dest_path, 'wb+') as f:
-            for chunk in image.chunks():
-                f.write(chunk)
-
-        url = request.build_absolute_uri(f"{settings.MEDIA_URL}admin_backgrounds/{filename}")
+        url = request.build_absolute_uri(default_storage.url(name))
         request.user.admin_bg_url = url
         request.user.save(update_fields=['admin_bg_url'])
         return Response({'bg_url': url}, status=status.HTTP_201_CREATED)

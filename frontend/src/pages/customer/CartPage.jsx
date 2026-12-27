@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import toast from 'react-hot-toast';
+import { useDelivery } from '../../hooks/useDelivery';
 
 const SHIMMER = {
   background: 'linear-gradient(135deg,#c0005a 0%,#EC6EAD 35%,#7b5ea7 65%,#3494E6 100%)',
@@ -30,8 +31,7 @@ export default function CartPage() {
   };
   const subtotal = Number(cart?.subtotal ?? 0);
   const discount = Number(cart?.totals?.discount_amount) || 0;
-  const freeShipping = subtotal - discount >= 2000;
-  const shipping = freeShipping ? 0 : 200;
+  const { fee: shipping, isFree: freeShipping, remaining, progress } = useDelivery(subtotal - discount);
   const total = subtotal - discount + shipping;
 
   const handleApplyCoupon = async () => {
@@ -215,12 +215,12 @@ export default function CartPage() {
               <div className="rounded-xl p-3 space-y-2"
                 style={{ background:'rgba(236,110,173,0.05)', border:'1px solid rgba(236,110,173,0.12)' }}>
                 <div className="flex justify-between text-xs">
-                  <span className="text-neutral-600">Add <strong className="text-brand-600">PKR {(2000 - (subtotal - discount)).toLocaleString()}</strong> for free delivery</span>
-                  <span className="text-neutral-400">{Math.round(((subtotal-discount)/2000)*100)}%</span>
+                  <span className="text-neutral-600">Add <strong className="text-brand-600">PKR {remaining.toLocaleString()}</strong> for free delivery</span>
+                  <span className="text-neutral-400">{progress}%</span>
                 </div>
                 <div className="h-1.5 bg-neutral-100 rounded-full overflow-hidden">
                   <div className="h-full rounded-full transition-all duration-500"
-                    style={{ width:`${Math.min(100,((subtotal-discount)/2000)*100)}%`, background:'linear-gradient(90deg,#EC6EAD,#7b5ea7)' }} />
+                    style={{ width:`${progress}%`, background:'linear-gradient(90deg,#EC6EAD,#7b5ea7)' }} />
                 </div>
               </div>
             )}

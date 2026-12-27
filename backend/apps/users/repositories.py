@@ -14,6 +14,9 @@ Why preferred : The Repository is the Data Access Layer in MVC. Swapping the
                clean and focused on HTTP, not database mechanics.
 """
 from django.contrib.auth import get_user_model
+from django.db.models import Count, DecimalField, Q, Sum, Value
+from django.db.models.functions import Coalesce
+from apps.orders.models import Order
 from .models import Address
 
 User = get_user_model()
@@ -37,6 +40,15 @@ class UserRepository:
         """Admin-facing: return EVERY user (including soft-deactivated ones)
         so admin pages can re-activate them. Use `get_active()` to filter."""
         return User.objects.all().order_by('-date_joined')
+
+    def get_all_with_order_stats(self):
+        """get_all() plus each user's order_count and total_spent."""
+        money = DecimalField(max_digits=12, decimal_places=2)
+        spent = Sum('orders__total_amount', filter=Q(orders__status__in=Order.REVENUE_STATUSES))
+        return self.get_all().annotate(
+            order_count=Count('orders'),
+            total_spent=Coalesce(spent, Value(0), output_field=money),
+        )
 
     def get_active(self):
         return User.objects.filter(is_active=True).order_by('-date_joined')

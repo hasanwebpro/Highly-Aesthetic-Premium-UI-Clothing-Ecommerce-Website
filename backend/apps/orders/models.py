@@ -70,6 +70,10 @@ class Order(models.Model):
         ('refunded', 'Refunded'),
     ]
 
+    # Statuses that count as money actually spent. Pending (unpaid/unconfirmed),
+    # cancelled and refunded orders are excluded from revenue and customer spend.
+    REVENUE_STATUSES = ('confirmed', 'processing', 'shipped', 'delivered')
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='orders')
     order_number = models.CharField(max_length=30, unique=True, db_index=True)
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='pending', db_index=True)

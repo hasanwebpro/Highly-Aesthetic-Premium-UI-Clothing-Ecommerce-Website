@@ -8,7 +8,7 @@ catch-all `<slug:slug>/` pattern, otherwise Django routes things like
 parsed as a product slug.
 """
 from django.urls import path
-from . import views
+from . import category_admin, views
 
 urlpatterns = [
     # ── Public product endpoints ─────────────────────────────────────────
@@ -18,6 +18,8 @@ urlpatterns = [
     path('mine/',              views.SellerProductListView.as_view(),   name='seller-products'),
 
     # ── Categories (must come before the slug catch-all) ─────────────────
+    path('categories/manage/',          category_admin.CategoryAdminListView.as_view(),   name='category-manage'),
+    path('categories/manage/<int:pk>/', category_admin.CategoryAdminDetailView.as_view(), name='category-manage-detail'),
     path('categories/',                       views.CategoryListView.as_view(),         name='category-list'),
     path('categories/<slug:slug>/products/',  views.CategoryProductListView.as_view(),  name='category-products'),
 

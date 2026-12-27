@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../api/auth.api';
 import GoogleSignInButton from '../../components/auth/GoogleSignInButton';
 import toast from 'react-hot-toast';
+import BrandWordmark from '../../components/brand/BrandWordmark';
 
 // Password strength: 0–3
 function passwordStrength(p) {
@@ -98,7 +99,7 @@ export default function RegisterPage() {
     try {
       const { data } = await authApi.googleAuth(credential);
       const user = loginWithData(data);
-      toast.success(`Welcome to VOGUE, ${user.first_name}!`);
+      toast.success(`Welcome to Bukhari’s, ${user.first_name}!`);
       navigate('/', { replace: true });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Google sign-in failed');
@@ -137,7 +138,7 @@ export default function RegisterPage() {
         password_confirm: form.confirm_password,
       });
       await login(form.email.trim(), form.password);
-      toast.success('Account created! Welcome to VOGUE!');
+      toast.success('Account created! Welcome to Bukhari’s!');
       navigate('/', { replace: true });
     } catch (err) {
       const data = err.response?.data;
@@ -161,10 +162,10 @@ export default function RegisterPage() {
 
         <div className="relative z-10">
           <Link to="/" className="font-display text-3xl font-bold text-white tracking-tight block mb-12">
-            VOGUE<span style={{ background:'linear-gradient(135deg,#fff 0%,#ffd6ec 50%,#fff 100%)', backgroundSize:'200% auto', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text', animation:'shimmer 4s linear infinite' }}>.</span>
+            <BrandWordmark />
           </Link>
 
-          <p className="text-[10px] font-bold tracking-[0.25em] uppercase mb-4 text-white/70">— Join The Vogue Family</p>
+          <p className="text-[10px] font-bold tracking-[0.25em] uppercase mb-4 text-white/70">— Join The Bukhari’s Family</p>
           <h2 className="font-display text-5xl font-bold tracking-tight leading-[1.05] mb-6"
             style={{ background:'linear-gradient(135deg,#fff 0%,#ffd6ec 40%,#fff 70%,#ffb3d9 100%)', backgroundSize:'200% auto', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text', animation:'shimmer 4s linear infinite', filter:'drop-shadow(0 0 12px rgba(255,180,210,0.9)) drop-shadow(0 0 28px rgba(255,100,160,0.6))' }}>
             Fashion that<br />fits your life.
@@ -192,7 +193,7 @@ export default function RegisterPage() {
       <div className="flex-1 flex flex-col items-center justify-center px-6 sm:px-12 py-12 bg-white overflow-y-auto">
 
         <Link to="/" className="lg:hidden font-display text-2xl font-bold text-ink-900 mb-8">
-          VOGUE<span className="text-luxe-500">.</span>
+          <BrandWordmark />
         </Link>
 
         <div className="w-full max-w-md">

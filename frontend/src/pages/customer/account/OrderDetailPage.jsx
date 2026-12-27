@@ -328,12 +328,12 @@ function downloadInvoice(order) {
       <td style="text-align:right">${fmt(i.total_price)}</td>
     </tr>`).join('');
   const addr = order.shipping_address || {};
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${order.order_number}</title>
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${order.order_number}</title><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,600&display=swap" rel="stylesheet">
   <style>
     *{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;box-sizing:border-box}
     body{margin:0;padding:40px;color:#1a1b2a}
     .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #EC6EAD;padding-bottom:20px;margin-bottom:24px}
-    .brand{font-size:28px;font-weight:800}.brand span{color:#EC6EAD}
+    .brand{font-family:'Bodoni Moda',Didot,'Playfair Display',serif;font-style:italic;font-size:30px;font-weight:600}.brand span{color:#ff006e}
     .muted{color:#888;font-size:13px}
     h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#888;margin:20px 0 8px}
     table{width:100%;border-collapse:collapse;margin-top:8px}
@@ -346,7 +346,7 @@ function downloadInvoice(order) {
     .grid{display:flex;gap:40px}.grid>div{flex:1}
   </style></head><body>
     <div class="head">
-      <div><div class="brand">VOGUE<span>.</span></div><div class="muted">Premium Fashion · Pakistan</div></div>
+      <div><div class="brand">Bukhari<span>’</span>s</div><div class="muted">Premium Fashion · Pakistan</div></div>
       <div style="text-align:right">
         <div style="font-size:20px;font-weight:700">INVOICE</div>
         <div class="muted">${order.order_number}</div>
@@ -365,7 +365,7 @@ function downloadInvoice(order) {
       <div><span>Shipping</span><span>${Number(order.shipping_cost) === 0 ? 'Free' : fmt(order.shipping_cost)}</span></div>
       <div class="grand"><span>Total</span><span>${fmt(order.total_amount)}</span></div>
     </div>
-    <div class="foot">Thank you for shopping with VOGUE · support@vogue.pk · +92 42 111 86483</div>
+    <div class="foot">Thank you for shopping with Bukhari’s · support@bukharis.pk · +92 42 111 86483</div>
   </body></html>`;
   const w = window.open('', '_blank');
   if (!w) return;

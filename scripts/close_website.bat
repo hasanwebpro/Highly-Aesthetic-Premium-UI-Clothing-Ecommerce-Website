@@ -1,21 +1,21 @@
 @echo off
-title VOGUE - Close Website
+title Bukharis - Close Website
 color 0C
 
 echo.
 echo  =============================================================
-echo   VOGUE Store - Taking your site offline
+echo   Bukharis Store - Taking your site offline
 echo  =============================================================
 echo.
 
-taskkill /FI "WINDOWTITLE eq VOGUE - Public Tunnel*" /T /F >nul 2>&1
+taskkill /FI "WINDOWTITLE eq Bukharis - Public Tunnel*" /T /F >nul 2>&1
 if %errorlevel%==0 (
     echo  Stopped: public tunnel
 ) else (
     echo  Public tunnel was not running.
 )
 
-taskkill /FI "WINDOWTITLE eq VOGUE - Self-Host Server*" /T /F >nul 2>&1
+taskkill /FI "WINDOWTITLE eq Bukharis - Self-Host Server*" /T /F >nul 2>&1
 if %errorlevel%==0 (
     echo  Stopped: website server
 ) else (

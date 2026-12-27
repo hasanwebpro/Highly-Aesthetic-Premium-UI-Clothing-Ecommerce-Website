@@ -861,3 +861,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Bukhari’s wordmark ─────────────────────────────────────────────────── */
+.brand-wordmark,
+.admin-shell .brand-wordmark {
+  font-family: 'Bodoni Moda', 'Didot', 'Bodoni 72', 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.brand-wordmark__mark { color: var(--brand-mark, #ff006e); margin: 0 0.015em; }

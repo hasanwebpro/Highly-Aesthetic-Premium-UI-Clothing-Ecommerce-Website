@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import BrandWordmark from '../brand/BrandWordmark';
 
 const NAV = [
   {
@@ -52,10 +53,10 @@ export default function SellerLayout() {
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{ background: 'linear-gradient(135deg, #ff006e 0%, #ff75bb 50%, #a21caf 100%)', boxShadow: '0 4px 16px rgba(255,0,110,0.35)' }}>
-              <span className="text-white font-bold text-sm font-display">V</span>
+              <span className="text-white text-base brand-wordmark">B</span>
             </div>
             <div>
-              <p className="text-white font-display text-lg font-semibold leading-none">VOGUE</p>
+              <p className="text-white text-xl leading-none"><BrandWordmark /></p>
               <p className="text-[10px] font-semibold tracking-[0.2em] uppercase mt-0.5" style={{ color: 'rgba(255,0,110,0.7)' }}>
                 Seller Panel
               </p>

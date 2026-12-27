@@ -244,5 +244,5 @@ class EasypaisaInfoView(APIView):
     def get(self, request):
         return Response({
             'merchant_phone': settings.EASYPAISA_MERCHANT_PHONE,
-            'account_title': 'VOGUE Store',
+            'account_title': 'Bukhari’s Store',
         })

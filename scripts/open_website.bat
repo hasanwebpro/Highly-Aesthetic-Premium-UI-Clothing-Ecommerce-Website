@@ -1,11 +1,11 @@
 @echo off
 setlocal enabledelayedexpansion
-title VOGUE - Open Website
+title Bukharis - Open Website
 color 0A
 
 echo.
 echo  =============================================================
-echo   VOGUE Store - Opening your site to the public
+echo   Bukharis Store - Opening your site to the public
 echo  =============================================================
 echo.
 
@@ -14,7 +14,7 @@ set "BACKEND=%ROOT%\backend"
 set "FRONTEND=%ROOT%\frontend"
 set "SCRIPTS=%~dp0"
 set "CLOUDFLARED=%BACKEND%\bin\cloudflared\cloudflared.exe"
-set "TUNNEL_LOG=%TEMP%\vogue_tunnel.log"
+set "TUNNEL_LOG=%TEMP%\bukharis_tunnel.log"
 
 if not exist "%CLOUDFLARED%" (
     echo  ERROR: cloudflared.exe not found at:
@@ -67,14 +67,14 @@ if errorlevel 1 (
 
 echo.
 echo  [4/5] Starting the server on this machine...
-start "VOGUE - Self-Host Server" cmd /k "cd /d "%BACKEND%" && set "DJANGO_SETTINGS_MODULE=config.settings.selfhost" && echo VOGUE server starting - close this window to take the site OFFLINE && venv\Scripts\python.exe -m waitress --host=0.0.0.0 --port=8000 config.wsgi:application"
+start "Bukharis - Self-Host Server" cmd /k "cd /d "%BACKEND%" && set "DJANGO_SETTINGS_MODULE=config.settings.selfhost" && echo Bukharis server starting - close this window to take the site OFFLINE && venv\Scripts\python.exe -m waitress --host=0.0.0.0 --port=8000 config.wsgi:application"
 
 echo  Waiting for the server to come up...
 timeout /t 6 /nobreak >nul
 
 echo.
 echo  [5/5] Opening your site to the public...
-start "VOGUE - Public Tunnel" powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPTS%_run_tunnel.ps1" -Cloudflared "%CLOUDFLARED%" -LogFile "%TUNNEL_LOG%"
+start "Bukharis - Public Tunnel" powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPTS%_run_tunnel.ps1" -Cloudflared "%CLOUDFLARED%" -LogFile "%TUNNEL_LOG%"
 
 echo  Waiting for your public link to become reachable...
 echo  (can take up to 90s if your network's DNS is slow - won't open a dead page)
@@ -102,7 +102,7 @@ if not errorlevel 1 (
 )
 
 echo   Could not detect the public link within 30s.
-echo   Check the "VOGUE - Public Tunnel" window for it manually -
+echo   Check the "Bukharis - Public Tunnel" window for it manually -
 echo   it may just need a few more seconds to connect.
 
 :summary

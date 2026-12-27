@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import BrandWordmark from '../../components/brand/BrandWordmark';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ export default function AdminLoginPage() {
             </svg>
           </div>
           <h1 className="text-xl font-semibold text-gray-900 tracking-tight">Admin Portal</h1>
-          <p className="text-sm text-gray-400 mt-1">VOGUE — Authorised access only</p>
+          <p className="text-sm text-gray-500 mt-1"><BrandWordmark className="text-base text-gray-900" /> — Authorised access only</p>
         </div>
 
         {/* Card */}
@@ -59,7 +60,7 @@ export default function AdminLoginPage() {
               </label>
               <input
                 type="email"
-                placeholder="admin@vogue.pk"
+                placeholder="admin@bukharis.pk"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required

@@ -8,6 +8,7 @@ import { useCart } from '../../context/CartContext';
 import { PROVINCES, CITIES_BY_PROVINCE, ADDRESS_LABELS } from '../../data/pakistan';
 import { IconHome, IconBuilding, IconMapPin, IconFlag, IconDevicePhone, IconBanknotes, IconClipboard, IconCheckCircle } from '../../components/ui/Icons';
 import toast from 'react-hot-toast';
+import { useDelivery } from '../../hooks/useDelivery';
 
 // ── Card brand SVG logos ──────────────────────────────────────────────────
 function VisaLogo({ className = 'h-6' }) {
@@ -181,7 +182,7 @@ export default function CheckoutPage() {
   const items = cart?.items || [];
   const subtotal = Number(cart?.subtotal ?? 0) || items.reduce((s, i) => s + Number(i.unit_price) * i.quantity, 0);
   const discount = Number(cart?.totals?.discount_amount) || 0;
-  const shipping = subtotal - discount >= 2000 ? 0 : 200;
+  const { fee: shipping } = useDelivery(subtotal - discount);
   const total = subtotal - discount + shipping;
 
   const handleSaveAddress = async () => {
@@ -533,7 +534,7 @@ export default function CheckoutPage() {
                         </div>
                         <span className="text-xs font-semibold px-2 py-1 rounded-full text-green-700"
                           style={{ background: '#e8f5e9' }}>
-                          {epInfo?.account_title || 'VOGUE Store'}
+                          {epInfo?.account_title || 'Bukhari’s Store'}
                         </span>
                       </div>
                     </div>

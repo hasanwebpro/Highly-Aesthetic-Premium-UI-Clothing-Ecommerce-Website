@@ -20,3 +20,5 @@ sentry-sdk==2.19.2
 # on Windows at all (hard-imports `fcntl`, a Unix-only module) — waitress is
 # the pure-Python equivalent.
 waitress==3.0.2
+# S3-compatible media storage, used on Vercel (read-only filesystem).
+django-storages[s3]==1.14.4

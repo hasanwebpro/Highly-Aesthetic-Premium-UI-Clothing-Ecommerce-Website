@@ -26,7 +26,8 @@ export const authApi = {
   googleAuth: (credential) => apiClient.post('/auth/google/', { credential }),
 
   // Admin
-  getUsers: () => apiClient.get('/auth/users/'),
+  getUsers: (params) => apiClient.get('/auth/users/', { params }),
+  getUser: (id) => apiClient.get(`/auth/users/${id}/`),
   updateUser: (id, data) => apiClient.patch(`/auth/users/${id}/`, data),
 
   // Admin background

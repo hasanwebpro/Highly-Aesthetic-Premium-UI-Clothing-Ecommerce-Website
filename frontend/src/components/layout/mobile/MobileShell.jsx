@@ -20,6 +20,7 @@ import CartDrawer from '../../cart/CartDrawer';
 import TrackingScripts from '../TrackingScripts';
 import SupportChat from '../../support/SupportChat';
 import BackgroundMusicPlayer from '../BackgroundMusicPlayer';
+import BrandWordmark from '../../brand/BrandWordmark';
 
 const MENU_LINKS = [
   { label: "Women's Fashion", to: '/category/women' },
@@ -63,7 +64,7 @@ export default function MobileShell({ children }) {
             <img src={logo_url} alt={store_name} className="h-7 w-auto object-contain" />
           ) : (
             <span className="font-display text-xl font-bold text-ink-900">
-              {store_name}<span className="text-brand-500">.</span>
+              <BrandWordmark name={store_name} />
             </span>
           )}
         </Link>

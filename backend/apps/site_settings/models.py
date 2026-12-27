@@ -38,7 +38,7 @@ class SiteSettings(models.Model):
         ('soft_romance', 'Soft Romance'),
     ]
 
-    store_name = models.CharField(max_length=100, default='VOGUE')
+    store_name = models.CharField(max_length=100, default='Bukhari’s')
     logo = models.ImageField(upload_to='site_settings/', blank=True, null=True)
     favicon = models.ImageField(upload_to='site_settings/', blank=True, null=True)
     tagline = models.CharField(max_length=200, blank=True, default='')
@@ -64,15 +64,16 @@ class SiteSettings(models.Model):
     # Defaults match what's currently hardcoded across FAQSection, HeroSection
     # trust badges, and Footer — so before any customization, or if a field
     # is cleared, behavior is identical to today.
-    support_email = models.EmailField(default='support@vogue.pk')
-    support_phone = models.CharField(max_length=40, blank=True, default='+92 42 111 VOGUE (86483)')
+    support_email = models.EmailField(default='support@bukharis.pk')
+    support_phone = models.CharField(max_length=40, blank=True, default='+92 42 111 86483')
     support_whatsapp = models.CharField(
         max_length=20, default='923001234567',
         help_text='Digits only, country code first, no +, spaces, or dashes (e.g. 923001234567).',
     )
     business_address = models.CharField(max_length=200, blank=True, default='Gulberg III, Lahore, Pakistan')
     business_hours = models.CharField(max_length=100, blank=True, default='Mon–Sat, 9am – 9pm PKT')
-    free_delivery_threshold = models.PositiveIntegerField(default=2000, help_text='PKR — orders at or above this ship free. Display copy only — does not change checkout pricing.')
+    free_delivery_threshold = models.PositiveIntegerField(default=2000, help_text='PKR — orders at or above this ship free.')
+    delivery_fee = models.PositiveIntegerField(default=200, help_text='PKR — charged on orders below the free-delivery threshold.')
     return_window_days = models.PositiveSmallIntegerField(default=30)
 
     # ── Tier 4: Navigation & Footer ───────────────────────────────────────
@@ -81,9 +82,9 @@ class SiteSettings(models.Model):
     # button both point at the same number.
     social_instagram = models.URLField(blank=True, default='')
     social_facebook = models.URLField(blank=True, default='')
-    footer_privacy_url = models.CharField(max_length=300, blank=True, default='#')
-    footer_terms_url = models.CharField(max_length=300, blank=True, default='#')
-    footer_cookie_url = models.CharField(max_length=300, blank=True, default='#')
+    footer_privacy_url = models.CharField(max_length=300, blank=True, default='/privacy')
+    footer_terms_url = models.CharField(max_length=300, blank=True, default='/terms')
+    footer_cookie_url = models.CharField(max_length=300, blank=True, default='/privacy')
 
     # ── Tier 5: Operations ────────────────────────────────────────────────
     maintenance_mode = models.BooleanField(default=False)
@@ -127,6 +128,10 @@ class SiteSettings(models.Model):
 
     def delete(self, *args, **kwargs):
         pass  # singleton — deleting would just force a re-create with defaults
+
+    def delivery_fee_for(self, amount):
+        """Delivery charge for a basket worth `amount` PKR after discounts."""
+        return 0 if amount >= self.free_delivery_threshold else self.delivery_fee
 
     @classmethod
     def get_solo(cls):

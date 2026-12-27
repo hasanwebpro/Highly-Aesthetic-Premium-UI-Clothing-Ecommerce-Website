@@ -47,7 +47,7 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
 
 from core.permissions import IsSeller, IsAdmin, IsSellerOwnerOrAdmin
-from .models import ProductImage
+from .models import Product, ProductImage
 from .serializers import (
     ProductListSerializer, ProductDetailSerializer,
     ProductCreateSerializer, ProductUpdateSerializer,

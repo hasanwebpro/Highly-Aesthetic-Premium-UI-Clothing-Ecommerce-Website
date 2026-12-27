@@ -1,5 +1,5 @@
 @echo off
-title VOGUE - React Frontend
+title Bukharis - React Frontend
 color 0D
 cd /d "%~dp0..\frontend"
 echo.

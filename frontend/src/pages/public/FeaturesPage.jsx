@@ -221,7 +221,7 @@ function FeatureItem({ item, delay }) {
 export default function FeaturesPage() {
   useSEO({
     title: 'Features',
-    description: "Discover everything VOGUE offers — smart search, COD & Easypaisa payments, free returns, live tracking, wishlist, and personalized recommendations. Pakistan's most feature-rich clothing store.",
+    description: "Discover everything Bukhari’s offers — smart search, COD & Easypaisa payments, free returns, live tracking, wishlist, and personalized recommendations. Pakistan's most feature-rich clothing store.",
   });
 
   const { ref, className } = useRevealClass();
@@ -239,7 +239,7 @@ export default function FeaturesPage() {
             Everything You Need,<br />All In One Place
           </h1>
           <p className="text-white/85 mt-5 text-lg animate-fade-in-up delay-200">
-            From smart shopping tools to secure payments and hassle-free returns — VOGUE is built around your experience.
+            From smart shopping tools to secure payments and hassle-free returns — Bukhari’s is built around your experience.
           </p>
           <Link
             to="/products"
@@ -276,7 +276,7 @@ export default function FeaturesPage() {
             <span className="text-xs font-bold text-brand-400 uppercase tracking-widest">Engineering Excellence</span>
             <h2 className="font-display text-3xl font-bold text-white mt-2">Built on Solid Architecture</h2>
             <p className="text-neutral-400 mt-3">
-              VOGUE is engineered with industry-standard software design patterns for maintainability, scalability, and extensibility.
+              Bukhari’s is engineered with industry-standard software design patterns for maintainability, scalability, and extensibility.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -305,7 +305,7 @@ export default function FeaturesPage() {
             See All Features in Action
           </h2>
           <p className="text-neutral-500 mt-3">
-            Create a free account and experience VOGUE's full feature set.
+            Create a free account and experience Bukhari’s's full feature set.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
             <Link to="/register" className="btn-primary px-8 py-3.5">Create Free Account</Link>

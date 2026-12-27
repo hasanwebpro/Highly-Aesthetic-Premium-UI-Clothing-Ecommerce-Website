@@ -15,6 +15,12 @@ export const productsApi = {
   getCategories: () => apiClient.get('/products/categories/'),
   getCategoryProducts: (slug, params) => apiClient.get(`/products/categories/${slug}/products/`, { params }),
 
+  // Admin category management
+  getManagedCategories: () => apiClient.get('/products/categories/manage/'),
+  createCategory: (data) => apiClient.post('/products/categories/manage/', data),
+  updateCategory: (id, data) => apiClient.patch(`/products/categories/manage/${id}/`, data),
+  deleteCategory: (id) => apiClient.delete(`/products/categories/manage/${id}/`),
+
   // Search autocomplete
   autocomplete: (q) => apiClient.get('/products/autocomplete/', { params: { q } }),
 

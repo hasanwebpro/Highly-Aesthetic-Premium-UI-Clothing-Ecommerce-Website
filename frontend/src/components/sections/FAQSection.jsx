@@ -45,7 +45,7 @@ function buildFaqs({ free_delivery_threshold, return_window_days }) {
   },
   {
     q: 'Are the products authentic?',
-    a: 'Absolutely. We source directly from verified manufacturers and authorized distributors. Every product goes through a quality inspection before shipping. All international brands sold on VOGUE are 100% authentic with original tags.',
+    a: 'Absolutely. We source directly from verified manufacturers and authorized distributors. Every product goes through a quality inspection before shipping. All international brands sold on Bukhari’s are 100% authentic with original tags.',
   },
   {
     q: 'Can I track my order?',

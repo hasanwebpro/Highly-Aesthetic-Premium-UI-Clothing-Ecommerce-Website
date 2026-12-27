@@ -1,11 +1,11 @@
-# VOGUE — Software Design & Architecture Documentation
+# Bukhari’s — Software Design & Architecture Documentation
 ### SDA Viva Reference | Full-Stack E-Commerce Platform (Django REST + React)
 
 ---
 
 ## PROJECT OVERVIEW
 
-**VOGUE** is a full-stack e-commerce clothing store for the Pakistani market.
+**Bukhari’s** is a full-stack e-commerce clothing store for the Pakistani market.
 
 | Layer | Technology | Role |
 |---|---|---|
@@ -531,4 +531,4 @@ A: `OrderItem.product_name` and `sku` are VARCHAR columns copied at purchase tim
 
 ---
 
-*Project: VOGUE E-Commerce | Student: Hassan | Course: Software Design & Architecture*
+*Project: Bukhari’s E-Commerce | Student: Hassan | Course: Software Design & Architecture*
